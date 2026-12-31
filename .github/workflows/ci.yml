@@ -2,6 +2,7 @@
 name: ci
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -55,9 +56,10 @@ jobs:
           tool: cargo-nextest
       - run: cargo nextest run --workspace --locked
 
-  # Ignored tests need a Postgres; they run on push to main only.
+  # Manual only: many ignored tests also need services this job does not start (S3, Neon, Kafka,
+  # a second Postgres), so it cannot pass yet.
   live:
-    if: github.event_name == 'push'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -90,7 +92,11 @@ jobs:
         run: |
           docker exec "$PG" psql -U postgres -c 'ALTER SYSTEM SET wal_level = logical' -c 'ALTER SYSTEM SET max_connections = 400'
           docker restart "$PG"
-          timeout 60 sh -c 'until docker exec "$PG" pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done'
+          for _ in $(seq 60); do
+            if docker exec "$PG" pg_isready -h 127.0.0.1 -U postgres; then exit 0; fi
+            sleep 1
+          done
+          exit 1
       - run: cargo nextest run --workspace --locked --run-ignored ignored-only -j 1
 
   # The SDK release script's own tests, then a dry run: it builds, packs and tests both packages.
