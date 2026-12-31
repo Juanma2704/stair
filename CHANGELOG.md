@@ -5,6 +5,8 @@ Each release has a `## [X.Y.Z]` heading; the release workflow copies that sectio
 
 ## [Unreleased]
 
+## [0.2.0-rc.1]
+
 - **Breaking:** the web console is part of Stair enterprise. The open edition no longer ships it,
   and the quickstart has no `console` profile. Use the CLI, the SDKs, the API or MCP.
 - **Breaking:** sinks (copies of tables to PostgreSQL, TimescaleDB, Supabase and webhooks) are an

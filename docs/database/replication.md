@@ -1,7 +1,7 @@
 # Replication
 
-Stair can keep copies of your tables: an analytical copy for heavy queries, and copies in other
-databases. It copies what is there, then follows the changes.
+Stair can keep copies of your tables: an analytical copy for heavy queries and, in the
+[enterprise edition](/enterprise/), copies in other databases. It copies what is there, then follows the changes.
 
 ## Before you start
 

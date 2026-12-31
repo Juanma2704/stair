@@ -13,7 +13,7 @@ Stair replaces that pile with one backend:
 
 1. **Declare.** You say which tables and functions you want, in TypeScript or JSON.
 2. **Ship.** Stair shows you the plan, then creates them.
-3. **Manage.** Change them from the CLI, the API, the console or an agent. The same plan applies.
+3. **Manage.** Change them from the CLI, the API, an agent or the enterprise console. The same plan applies.
 4. **Analyze.** Join app data with events and history in SQL, without loading your app's database.
 5. **Govern.** Apps and agents never hold a database password. They hold a token for the API.
 

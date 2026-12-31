@@ -6,12 +6,13 @@ and your agents all reach it through one API.
 ## Use as much as you need
 
 You can use Stair as a place for tables with an API, and nothing else. When you need more, the same
-project takes functions, schedules, files, analytical tables and copies to other databases.
+project takes functions, schedules, files, analytical tables and, in the
+[enterprise edition](/enterprise/), copies to other databases.
 
 ## The parts
 
 ```text
-   your app (SDK)      stair CLI, console       AI agent (MCP)
+   your app (SDK)      stair CLI                AI agent (MCP)
           \                    |                    /
            \                   |  HTTP + token     /
             v                  v                  v
