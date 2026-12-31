@@ -11,7 +11,7 @@ RUN cargo build --release --locked -p stair-server -p stair-cli
 # Lakekeeper is the official binary, copied by digest (A1-D2). Both amd64 and arm64 are in this
 # manifest list (SC-OQ5). If quay.io is out of reach, replace this stage with a source build of the
 # same tag.
-FROM quay.io/lakekeeper/catalog:v0.15.1@sha256:22dcb6044c106a962c242b70051bd226bd50c9134c763121d8713c37fe9a70ec AS lakekeeper
+FROM quay.io/lakekeeper/catalog:v0.15.3@sha256:44c71546537d905e6b0a4c4e0b754998e0f8c65b6eab0b7b3c40849082dfb628 AS lakekeeper
 
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 ARG STAIR_VERSION=dev
