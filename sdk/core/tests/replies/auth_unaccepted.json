@@ -1,0 +1,96 @@
+[
+  {
+    "name": "no_content_204",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 204,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 204
+      }
+    }
+  },
+  {
+    "name": "html_500",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 500,
+          "headers": [
+            [
+              "Content-Type",
+              "text/html"
+            ]
+          ],
+          "body_text": "<html>bad gateway</html>"
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 500
+      }
+    }
+  },
+  {
+    "name": "empty_object_401",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 401,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {}
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 401
+      }
+    }
+  }
+]

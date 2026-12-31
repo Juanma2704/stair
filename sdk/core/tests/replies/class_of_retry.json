@@ -1,0 +1,234 @@
+[
+  {
+    "name": "backpressure_yes_503",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 400
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "backpressure",
+        "status": 503
+      }
+    }
+  },
+  {
+    "name": "unknown_code_with_care_500",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 500,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "no_such_code",
+            "message": "A code this client does not know.",
+            "details": null,
+            "hint": "none",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 500,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "no_such_code",
+            "message": "A code this client does not know.",
+            "details": null,
+            "hint": "none",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 400
+        },
+        "reply": {
+          "status": 500,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "no_such_code",
+            "message": "A code this client does not know.",
+            "details": null,
+            "hint": "none",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "no_such_code",
+        "status": 500
+      }
+    }
+  },
+  {
+    "name": "unavailable_no_503",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "unavailable",
+            "message": "The service is temporarily unavailable.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unavailable",
+        "status": 503
+      }
+    }
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "name": "notes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "stair dev --start \"next dev\"",
+    "build": "stair deploy --cmd \"next build\"",
+    "start": "next start",
+    "test": "stair test"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "next": "16.5.3",
+    "stairlabs": "file:..",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "typescript": "6.0.3"
+  }
+}

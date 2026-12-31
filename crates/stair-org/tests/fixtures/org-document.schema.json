@@ -1,0 +1,1254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OrgDocument",
+  "description": "The whole Stair-native org document.",
+  "type": "object",
+  "properties": {
+    "functions": {
+      "description": "Named SQL functions over Operational tables (P12.32). Empty when omitted.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FunctionEntry"
+      }
+    },
+    "materialized_views": {
+      "description": "Tables that a refresh replaces with a query's result (P12.46 SA7). Empty when omitted.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/MaterializedView"
+      }
+    },
+    "pipelines": {
+      "description": "Sets of views with one trigger each (P12.46 SA15). Empty when omitted.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Pipeline"
+      }
+    },
+    "retire": {
+      "description": "Tables to retire, by label and `table_id` (D-CT60). Empty when omitted.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RetireEntry"
+      }
+    },
+    "schedules": {
+      "description": "Clocks that start write functions (P12.46 SA2). Empty when omitted.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Schedule"
+      }
+    },
+    "settings": {
+      "description": "Per-org switches. Every switch is off when omitted.",
+      "$ref": "#/$defs/Settings"
+    },
+    "sinks": {
+      "description": "Named destinations. Empty when omitted (D8).",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Sink"
+      }
+    },
+    "sources": {
+      "description": "Keyed by source id. Non-empty after a successful decode, unless the document\nis a Lake-wave document: `tables` and no `stream` (P12.24 § 4.2 step 1).",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Source"
+      }
+    },
+    "stream": {
+      "description": "Stream product: `{ workflows: [...] }`. Absent when omitted.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StreamSection"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tables": {
+      "description": "Plain Stair Tables the Table API writes, keyed by label (P7.6 D14).",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/TableEntry"
+      },
+      "default": {}
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ColumnEntry": {
+      "description": "One declared column.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Column name.",
+          "type": "string"
+        },
+        "nullable": {
+          "description": "Default `true`.",
+          "type": "boolean",
+          "default": true
+        },
+        "type": {
+          "description": "One of the twelve P7.17 § 4 tokens.",
+          "$ref": "#/$defs/ColumnType"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "ColumnType": {
+      "description": "The twelve P7.17 § 4 column tokens, spelled as P7.17 spells them.",
+      "oneOf": [
+        {
+          "description": "`integer`.",
+          "type": "string",
+          "const": "integer"
+        },
+        {
+          "description": "`bigint`.",
+          "type": "string",
+          "const": "bigint"
+        },
+        {
+          "description": "`double precision`.",
+          "type": "string",
+          "const": "double precision"
+        },
+        {
+          "description": "`text`.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "`varchar`.",
+          "type": "string",
+          "const": "varchar"
+        },
+        {
+          "description": "`boolean`.",
+          "type": "string",
+          "const": "boolean"
+        },
+        {
+          "description": "`date`.",
+          "type": "string",
+          "const": "date"
+        },
+        {
+          "description": "`timestamp`.",
+          "type": "string",
+          "const": "timestamp"
+        },
+        {
+          "description": "`timestamptz`.",
+          "type": "string",
+          "const": "timestamptz"
+        },
+        {
+          "description": "`interval`.",
+          "type": "string",
+          "const": "interval"
+        },
+        {
+          "description": "`bytea`.",
+          "type": "string",
+          "const": "bytea"
+        },
+        {
+          "description": "`jsonb`.",
+          "type": "string",
+          "const": "jsonb"
+        }
+      ]
+    },
+    "Dataset": {
+      "description": "A P13.6 D2 dataset name: 1 to 128 of `[A-Za-z0-9_-]`, compared exactly. Unrelated to `SchemaLabel`.",
+      "type": "string"
+    },
+    "DefaultEntry": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "Every": {
+      "description": "A slot grid as written (P12.31). The controller parses the durations.",
+      "type": "object",
+      "properties": {
+        "every": {
+          "description": "Slot spacing, such as `24h` or `1d`.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Shift of the slots from the Unix epoch.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "every"
+      ]
+    },
+    "FunctionCall": {
+      "description": "A call of one declared function with literal arguments.",
+      "type": "object",
+      "properties": {
+        "args": {
+          "description": "Arguments by parameter name.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "function": {
+          "description": "Function name.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "function"
+      ]
+    },
+    "FunctionEntry": {
+      "description": "One `functions` entry.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Function name, one function per name.",
+          "type": "string"
+        },
+        "params": {
+          "description": "Parameters in declared order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParamEntry"
+          }
+        },
+        "returns": {
+          "description": "Return form.",
+          "$ref": "#/$defs/ReturnsEntry"
+        },
+        "sql": {
+          "description": "Body: SQL statements of a `LANGUAGE sql` function.",
+          "type": "string"
+        },
+        "volatility": {
+          "description": "Postgres volatility. Default `volatile`.",
+          "$ref": "#/$defs/Volatility"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "returns",
+        "sql"
+      ]
+    },
+    "IndexEntry": {
+      "description": "One `tables[].indexes` entry: the indexed columns and an optional equality `where`.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "description": "Declared columns, in index order. Never empty after a successful decode.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "where": {
+          "description": "Partial index: each declared column must equal its string, integer or boolean value.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "columns"
+      ]
+    },
+    "MaterializedView": {
+      "description": "One materialized view: a table that each refresh replaces with its query's result\n(P12.46 SA7). It has no key and no trigger of its own.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "description": "Columns in declared order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ColumnEntry"
+          }
+        },
+        "name": {
+          "description": "The table's name.",
+          "type": "string"
+        },
+        "query": {
+          "description": "One query over the lake.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "columns",
+        "query"
+      ]
+    },
+    "ParamEntry": {
+      "description": "One function parameter.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "Declared default. Absent means required.",
+          "$ref": "#/$defs/DefaultEntry"
+        },
+        "name": {
+          "description": "Parameter name, referenced by that name in the body.",
+          "type": "string"
+        },
+        "type": {
+          "description": "One of [`ColumnType::FUNCTION`].",
+          "type": "string",
+          "enum": [
+            "bigint",
+            "integer",
+            "double precision",
+            "boolean",
+            "text",
+            "varchar",
+            "timestamp",
+            "timestamptz"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "ParseField": {
+      "description": "One projected column of a parse table.",
+      "type": "object",
+      "properties": {
+        "encrypt_key": {
+          "description": "P6.1 declaration: the secret name the sink encrypts this field under. The topic\ncarries the field in plaintext (D-PS6); apply requires a [`SecretName`] that starts\nwith the org id, one distinct name per table, and no upsert key on it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "name": {
+          "description": "Result column name.",
+          "type": "string"
+        },
+        "path": {
+          "description": "One top-level JSON object key.",
+          "type": "string"
+        },
+        "required": {
+          "description": "Default `true`.",
+          "type": "boolean",
+          "default": true
+        },
+        "ty": {
+          "description": "Projection kind. Same eight names and wire spelling as `stair-bridge`.",
+          "$ref": "#/$defs/ParseType"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path",
+        "ty"
+      ]
+    },
+    "ParseModel": {
+      "description": "Parse-model body.",
+      "type": "object",
+      "properties": {
+        "fields": {
+          "description": "Ordered fields. Not a map: fingerprint-stable.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParseField"
+          }
+        },
+        "key": {
+          "description": "Optional Kafka-key column name.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fields"
+      ]
+    },
+    "ParseOp": {
+      "description": "Closed parse operation. Only `\"parse\"`.",
+      "oneOf": [
+        {
+          "description": "Parse a source-stream payload into columns.",
+          "type": "string",
+          "const": "parse"
+        }
+      ]
+    },
+    "ParseTable": {
+      "description": "A parse table. Discriminant is `operation: \"parse\"`.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Source-stream **label** (`SourceStreamTable.name`).",
+          "type": "string"
+        },
+        "name": {
+          "description": "Table name (`public` object).",
+          "type": "string"
+        },
+        "operation": {
+          "description": "Wire discriminant.",
+          "$ref": "#/$defs/ParseOp"
+        },
+        "parse_model": {
+          "description": "Projection model.",
+          "$ref": "#/$defs/ParseModel"
+        },
+        "upsert_constraints": {
+          "description": "Derive input. Empty is legal on a stream table.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "operation",
+        "from",
+        "parse_model"
+      ]
+    },
+    "ParseType": {
+      "description": "Closed parse-model scalar. Wire spelling matches `stair-bridge::ParseType`.",
+      "oneOf": [
+        {
+          "description": "`\"payload\" ->> 'p'` → VARCHAR.",
+          "type": "string",
+          "const": "Str"
+        },
+        {
+          "description": "`(\"payload\" -> 'p')::BIGINT`.",
+          "type": "string",
+          "const": "Int"
+        },
+        {
+          "description": "`(\"payload\" -> 'p')::DOUBLE PRECISION`.",
+          "type": "string",
+          "const": "Float"
+        },
+        {
+          "description": "`(\"payload\" -> 'p')::BOOLEAN`.",
+          "type": "string",
+          "const": "Bool"
+        },
+        {
+          "description": "`\"payload\" -> 'p'` → JSONB.",
+          "type": "string",
+          "const": "Json"
+        },
+        {
+          "description": "`to_timestamp((… ->> 'p')::DOUBLE PRECISION / 1000.0)` → TIMESTAMPTZ.",
+          "type": "string",
+          "const": "UnixMs"
+        },
+        {
+          "description": "`to_timestamp((… ->> 'p')::DOUBLE PRECISION)` → TIMESTAMPTZ.",
+          "type": "string",
+          "const": "UnixS"
+        },
+        {
+          "description": "`(\"payload\" ->> 'p')::TIMESTAMPTZ`.",
+          "type": "string",
+          "const": "TimestampTz"
+        }
+      ]
+    },
+    "Pipeline": {
+      "description": "A set of views with one trigger (P12.46 SA15).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Pipeline name.",
+          "type": "string"
+        },
+        "refresh": {
+          "description": "What starts a run.",
+          "$ref": "#/$defs/Refresh"
+        },
+        "views": {
+          "description": "The views it refreshes. The list order means nothing.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "views",
+        "refresh"
+      ]
+    },
+    "QueryTable": {
+      "description": "A stream query table (workflow MV).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Table name (`public` object).",
+          "type": "string"
+        },
+        "query": {
+          "description": "Org SQL. Non-empty after a successful decode.",
+          "type": "string"
+        },
+        "upsert_constraints": {
+          "description": "Derive input. Empty is legal on a stream table.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "query"
+      ]
+    },
+    "Refresh": {
+      "description": "What starts a pipeline run: exactly one of the two.",
+      "anyOf": [
+        {
+          "description": "A slot grid.",
+          "$ref": "#/$defs/Every"
+        },
+        {
+          "description": "A change in one of these tables.",
+          "type": "object",
+          "properties": {
+            "on_change": {
+              "description": "Table labels.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "on_change"
+          ]
+        }
+      ]
+    },
+    "RetireEntry": {
+      "description": "One `retire` entry: the label and the `table_id` the author believes it holds.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Table label.",
+          "type": "string"
+        },
+        "table_id": {
+          "description": "Canonical UUID text. Parsed by the controller's admission.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "table_id"
+      ]
+    },
+    "ReturnColumn": {
+      "description": "One `returns: { table: [...] }` column.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Column name.",
+          "type": "string"
+        },
+        "type": {
+          "description": "One of [`ColumnType::FUNCTION`].",
+          "type": "string",
+          "enum": [
+            "bigint",
+            "integer",
+            "double precision",
+            "boolean",
+            "text",
+            "varchar",
+            "timestamp",
+            "timestamptz"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "ReturnsEntry": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "bigint",
+            "integer",
+            "double precision",
+            "boolean",
+            "text",
+            "varchar",
+            "timestamp",
+            "timestamptz",
+            "void"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^setof \\S+$"
+        },
+        {
+          "$ref": "#/$defs/TableForm"
+        }
+      ]
+    },
+    "Schedule": {
+      "description": "One `schedules` entry: a write function on a slot grid (P12.46 SA2). It has no field\nthat names a key or a principal (SA-L4).",
+      "type": "object",
+      "properties": {
+        "call": {
+          "description": "What each slot calls.",
+          "$ref": "#/$defs/FunctionCall"
+        },
+        "every": {
+          "description": "Slot spacing, such as `24h` or `1d`.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Schedule name, one schedule per name.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Shift of the slots from the Unix epoch.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "every",
+        "call"
+      ]
+    },
+    "SecretName": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*\\.?$"
+    },
+    "Settings": {
+      "description": "Per-org switches. An absent field is off.",
+      "type": "object",
+      "properties": {
+        "cdc": {
+          "description": "Relay this org's Operational tables through CDC. Needs `STAIR_LAKE_LOG=pg`.",
+          "type": "boolean",
+          "default": false
+        },
+        "traces": {
+          "description": "Log a `read` or `write` entry for each table a sampled request names. Present is on.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Traces"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Sink": {
+      "oneOf": [
+        {
+          "description": "Postgres-wire connection fields (`postgresql` / `timescaledb` / `supabase`).",
+          "type": "object",
+          "properties": {
+            "database": {
+              "description": "Database.",
+              "type": "string"
+            },
+            "exports": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "host": {
+              "description": "Host.",
+              "type": "string"
+            },
+            "password": {
+              "description": "Secret **name**, not a value.",
+              "$ref": "#/$defs/SecretName"
+            },
+            "port": {
+              "description": "Port. Default `5432`.",
+              "type": "integer",
+              "format": "uint16",
+              "default": 5432,
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "schema": {
+              "description": "Schema. Default `public`. Plain identifier.",
+              "type": "string",
+              "default": "public"
+            },
+            "ssl_mode": {
+              "description": "TLS mode. Default `disabled`.",
+              "$ref": "#/$defs/SslMode"
+            },
+            "type": {
+              "const": "postgresql"
+            },
+            "user": {
+              "description": "User.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "host",
+            "user",
+            "password",
+            "database",
+            "type"
+          ]
+        },
+        {
+          "description": "Postgres-wire connection fields (`postgresql` / `timescaledb` / `supabase`).",
+          "type": "object",
+          "properties": {
+            "database": {
+              "description": "Database.",
+              "type": "string"
+            },
+            "exports": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "host": {
+              "description": "Host.",
+              "type": "string"
+            },
+            "password": {
+              "description": "Secret **name**, not a value.",
+              "$ref": "#/$defs/SecretName"
+            },
+            "port": {
+              "description": "Port. Default `5432`.",
+              "type": "integer",
+              "format": "uint16",
+              "default": 5432,
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "schema": {
+              "description": "Schema. Default `public`. Plain identifier.",
+              "type": "string",
+              "default": "public"
+            },
+            "ssl_mode": {
+              "description": "TLS mode. Default `disabled`.",
+              "$ref": "#/$defs/SslMode"
+            },
+            "type": {
+              "const": "timescaledb"
+            },
+            "user": {
+              "description": "User.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "host",
+            "user",
+            "password",
+            "database",
+            "type"
+          ]
+        },
+        {
+          "description": "Postgres-wire connection fields (`postgresql` / `timescaledb` / `supabase`).",
+          "type": "object",
+          "properties": {
+            "database": {
+              "description": "Database.",
+              "type": "string"
+            },
+            "exports": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "host": {
+              "description": "Host.",
+              "type": "string"
+            },
+            "password": {
+              "description": "Secret **name**, not a value.",
+              "$ref": "#/$defs/SecretName"
+            },
+            "port": {
+              "description": "Port. Default `5432`.",
+              "type": "integer",
+              "format": "uint16",
+              "default": 5432,
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "schema": {
+              "description": "Schema. Default `public`. Plain identifier.",
+              "type": "string",
+              "default": "public"
+            },
+            "ssl_mode": {
+              "description": "TLS mode. Default `disabled`.",
+              "$ref": "#/$defs/SslMode"
+            },
+            "type": {
+              "const": "supabase"
+            },
+            "user": {
+              "description": "User.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "host",
+            "user",
+            "password",
+            "database",
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "exports": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "type": {
+              "const": "influxdb"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "exports": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fields": {
+              "description": "Template object. Checked at apply: at most 16384 bytes compact, no secret-named key (password, secret, token, access_token, refresh_token, client_secret, api_key, private_key, credentials) at any depth, `{{column}}` placeholders only.",
+              "type": "object"
+            },
+            "type": {
+              "const": "webhook"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "Source": {
+      "description": "One source and the streams it brings.",
+      "type": "object",
+      "properties": {
+        "streams": {
+          "description": "Streams this source brings. Non-empty after a successful decode.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceStream"
+          }
+        },
+        "type": {
+          "description": "Closed: `kafka`.",
+          "$ref": "#/$defs/SourceType"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "streams"
+      ]
+    },
+    "SourceStream": {
+      "description": "One stream under a source. `label` is filled at decode. The topic is derived by the controller.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Authored override; `None` → `{source}_{name}`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "name": {
+          "description": "Stream identity; second topic component.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "SourceType": {
+      "description": "Closed source type. Only `kafka` is admitted.",
+      "oneOf": [
+        {
+          "description": "Kafka source. The topic is derived by the controller, never authored.",
+          "type": "string",
+          "const": "kafka"
+        }
+      ]
+    },
+    "SslMode": {
+      "description": "TLS policy. Wire spellings match `stair-bridge::SslMode`. Default `disabled`.",
+      "oneOf": [
+        {
+          "description": "No TLS.",
+          "type": "string",
+          "const": "disabled"
+        },
+        {
+          "description": "Prefer TLS.",
+          "type": "string",
+          "const": "preferred"
+        },
+        {
+          "description": "Require TLS.",
+          "type": "string",
+          "const": "required"
+        },
+        {
+          "description": "Verify CA.",
+          "type": "string",
+          "const": "verify-ca"
+        },
+        {
+          "description": "Verify CA and hostname.",
+          "type": "string",
+          "const": "verify-full"
+        }
+      ]
+    },
+    "StreamSection": {
+      "description": "`\"stream\": { \"workflows\": [...] }`.",
+      "type": "object",
+      "properties": {
+        "workflows": {
+          "description": "Stream workflows. Empty is legal.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StreamWorkflow"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "StreamTable": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ParseTable"
+        },
+        {
+          "$ref": "#/$defs/QueryTable"
+        }
+      ]
+    },
+    "StreamWorkflow": {
+      "description": "One stream workflow: `{ name, tables[] }`. No `triggers`.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Workflow identity.",
+          "type": "string"
+        },
+        "tables": {
+          "description": "Parse and query tables. Non-empty after a successful decode.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StreamTable"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "tables"
+      ]
+    },
+    "TableEntry": {
+      "description": "One `tables` entry (P7.6 D14). `external` and `producer` are refused by the closed shape.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "description": "Columns in declared order. Non-empty after a successful decode, except with `from`: then\nthe author's own columns only, and maybe none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ColumnEntry"
+          }
+        },
+        "dataset": {
+          "description": "The dataset of this table, its grant scope (P13.6 D2). Not a Postgres schema.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dataset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from": {
+          "description": "Operational only: the materialized view that fills this table (P12.48 ST1).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "indexes": {
+          "description": "Operational only: indexes provisioning adds in step 5 (P14.2 PD4). Never dropped.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IndexEntry"
+          }
+        },
+        "key": {
+          "description": "Key columns. Required for a Lake `upsert`, refused for `append_only`; empty on an\nOperational table means keyless.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "kind": {
+          "description": "Where the rows live.",
+          "$ref": "#/$defs/TableEntryKind"
+        },
+        "moveEdits": {
+          "description": "With `from` only: stopped column → refreshed column that takes its edits (P12.48 ST11).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "origin": {
+          "description": "The source that writes this table (P14.6 D4). Only the source routes write it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableOrigin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "partition": {
+          "description": "Lake only: the column the Iceberg table partitions by (P12.37 D-IC9).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "The old spelling of `dataset`, read by kernel version 5 code only (D2). Never written.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dataset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "deprecated": true,
+          "writeOnly": true
+        },
+        "write": {
+          "description": "Lake only: how a row finds its identity. Absent means the key decides; an Operational\nentry carries none (D-RW29).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableWrite"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "columns"
+      ]
+    },
+    "TableEntryKind": {
+      "description": "Closed `tables[].kind`. `external` is reserved (D-CT53) and unknown here.",
+      "oneOf": [
+        {
+          "description": "Postgres relation in the org database.",
+          "type": "string",
+          "const": "operational"
+        },
+        {
+          "description": "Kafka stream drained into the lake.",
+          "type": "string",
+          "const": "lake"
+        }
+      ]
+    },
+    "TableForm": {
+      "type": "object",
+      "properties": {
+        "table": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReturnColumn"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "table"
+      ]
+    },
+    "TableOrigin": {
+      "description": "`origin` on a table entry (P14.6 D4, E3). Absent on every other table.",
+      "type": "object",
+      "properties": {
+        "creator": {
+          "description": "The `user:` or `service:` principal that started the destination. `agent:` names a\nsource made before API keys (P13.10).",
+          "type": "string"
+        },
+        "key": {
+          "description": "The id of the API key a `service:` creator used. Absent for a secret with no id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "The source id: 8 to 32 lower-case letters and digits.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "creator"
+      ]
+    },
+    "TableWrite": {
+      "description": "Closed `tables[].write`.",
+      "oneOf": [
+        {
+          "description": "Rows replace the row with the same key.",
+          "type": "string",
+          "const": "upsert"
+        },
+        {
+          "description": "Rows only add; identity is the record id.",
+          "type": "string",
+          "const": "append_only"
+        }
+      ]
+    },
+    "Traces": {
+      "description": "The tracing section (P21.3 D4). It has no field yet.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Volatility": {
+      "description": "Postgres volatility.",
+      "oneOf": [
+        {
+          "description": "May change data and give different results per call.",
+          "type": "string",
+          "const": "volatile"
+        },
+        {
+          "description": "Reads only; same result inside one statement.",
+          "type": "string",
+          "const": "stable"
+        },
+        {
+          "description": "Pure.",
+          "type": "string",
+          "const": "immutable"
+        }
+      ]
+    }
+  }
+}

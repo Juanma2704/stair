@@ -1,0 +1,179 @@
+{
+  "tables": {
+    "clicks": {
+      "kind": "lake",
+      "write": "append_only",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ],
+      "partition": "at"
+    },
+    "seen": {
+      "kind": "operational",
+      "key": [
+        "user_id"
+      ],
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    "visits": {
+      "kind": "lake",
+      "write": "append_only",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ]
+    }
+  },
+  "functions": [
+    {
+      "name": "forget",
+      "params": [
+        {
+          "name": "who",
+          "type": "bigint"
+        },
+        {
+          "name": "why",
+          "type": "text"
+        }
+      ],
+      "returns": "void",
+      "volatility": "volatile",
+      "sql": "delete from \"seen\" where \"user_id\" = who"
+    },
+    {
+      "name": "forget_all",
+      "params": [],
+      "returns": "void",
+      "volatility": "volatile",
+      "sql": "delete from \"seen\""
+    }
+  ],
+  "schedules": [
+    {
+      "name": "forget_all_monthly",
+      "every": "30d",
+      "call": {
+        "function": "forget_all",
+        "args": {}
+      }
+    },
+    {
+      "name": "forget_nightly",
+      "every": "1d",
+      "offset": "3h",
+      "call": {
+        "function": "forget",
+        "args": {
+          "who": 7,
+          "why": "nightly"
+        }
+      }
+    }
+  ],
+  "materialized_views": [
+    {
+      "name": "busy_urls",
+      "columns": [
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "hits",
+          "type": "bigint"
+        },
+        {
+          "name": "counted_at",
+          "type": "timestamptz"
+        }
+      ],
+      "query": "select * from \"url_counts\" where \"hits\" > 100"
+    },
+    {
+      "name": "url_counts",
+      "columns": [
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "hits",
+          "type": "bigint"
+        },
+        {
+          "name": "counted_at",
+          "type": "timestamptz"
+        }
+      ],
+      "query": "select \"url\", cast(count(*) as bigint) as \"hits\", arrow_cast($run.time, 'Timestamp(Microsecond, Some(\"UTC\"))') as \"counted_at\" from \"clicks\" where \"at\" < $run.time group by \"url\""
+    },
+    {
+      "name": "users_seen",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "day",
+          "type": "timestamptz"
+        },
+        {
+          "name": "plain",
+          "type": "timestamp"
+        }
+      ],
+      "query": "select \"user_id\", arrow_cast(date_trunc('day', \"at\"), 'Timestamp(Microsecond, Some(\"UTC\"))') as \"day\", arrow_cast(\"at\", 'Timestamp(Microsecond, None)') as \"plain\" from \"visits\""
+    }
+  ],
+  "pipelines": [
+    {
+      "name": "seen_stats",
+      "views": [
+        "users_seen"
+      ],
+      "refresh": {
+        "on_change": [
+          "clicks",
+          "visits"
+        ]
+      }
+    },
+    {
+      "name": "url_stats",
+      "views": [
+        "busy_urls",
+        "url_counts"
+      ],
+      "refresh": {
+        "every": "1h",
+        "offset": "5m"
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+# promtool test rules alerts_test.yml
+# Freshness alert (LC3): a table that commits every 60 s lands every batch age just above
+# 60 s, and must not page; batches older than 120 s must.
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      # Every batch age is 60.5 s: all observations land in the 60-120 s bucket.
+      - series: 'stair_lake_batch_age_seconds_bucket{le="60.0"}'
+        values: '0+0x40'
+      - series: 'stair_lake_batch_age_seconds_bucket{le="120.0"}'
+        values: '0+10x40'
+      - series: 'stair_lake_batch_age_seconds_bucket{le="+Inf"}'
+        values: '0+10x40'
+      - series: 'stair_lake_batch_age_seconds_count'
+        values: '0+10x40'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: StairLakeFreshnessHigh
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      # Every batch age is 130 s: past the 120 s bound.
+      - series: 'stair_lake_batch_age_seconds_bucket{le="120.0"}'
+        values: '0+0x40'
+      - series: 'stair_lake_batch_age_seconds_bucket{le="300.0"}'
+        values: '0+10x40'
+      - series: 'stair_lake_batch_age_seconds_bucket{le="+Inf"}'
+        values: '0+10x40'
+      - series: 'stair_lake_batch_age_seconds_count'
+        values: '0+10x40'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: StairLakeFreshnessHigh
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: "More than 1% of Lake batches took over 120 s"

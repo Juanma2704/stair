@@ -1,0 +1,104 @@
+{
+  "tables": {
+    "orders": {
+      "kind": "operational",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "buyer",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ]
+    },
+    "reminders": {
+      "kind": "operational",
+      "key": [
+        "order_id"
+      ],
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "text",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "functions": [
+    {
+      "name": "expire_order",
+      "params": [
+        {
+          "name": "order_no",
+          "type": "bigint"
+        }
+      ],
+      "returns": "void",
+      "volatility": "volatile",
+      "sql": "update \"orders\" set \"status\" = 'expired' where \"id\" = order_no and \"status\" = 'open'"
+    },
+    {
+      "name": "place_order",
+      "params": [
+        {
+          "name": "order_no",
+          "type": "bigint"
+        },
+        {
+          "name": "who",
+          "type": "text"
+        },
+        {
+          "name": "remind_at",
+          "type": "timestamptz"
+        }
+      ],
+      "returns": "setof orders",
+      "volatility": "volatile",
+      "sql": "insert into \"orders\" (\"id\", \"buyer\", \"status\") values (order_no, who, 'open');\nselect stair_util.run_later('expire_order', jsonb_build_object('order_no', order_no), now() + interval '15 minutes');\nselect stair_util.run_later('send_reminder', jsonb_build_object('order_no', order_no, 'note', 'it''s due'), remind_at);\nselect * from \"orders\" where \"id\" = order_no"
+    },
+    {
+      "name": "poll",
+      "params": [
+        {
+          "name": "turn",
+          "type": "bigint"
+        }
+      ],
+      "returns": "void",
+      "volatility": "volatile",
+      "sql": "select stair_util.run_later('poll', jsonb_build_object('turn', turn), now() + interval '48 hours')"
+    },
+    {
+      "name": "send_reminder",
+      "params": [
+        {
+          "name": "order_no",
+          "type": "bigint"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "returns": "void",
+      "volatility": "volatile",
+      "sql": "insert into \"reminders\" (\"order_id\", \"text\") values (order_no, note)"
+    }
+  ]
+}

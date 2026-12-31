@@ -1,0 +1,976 @@
+[
+  {
+    "name": "with_care_row_is_not_resent_and_unknown",
+    "write": {
+      "table": "events",
+      "op": "insert",
+      "body": [
+        {
+          "event": "e0",
+          "at": 0
+        },
+        {
+          "event": "e1",
+          "at": 1
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/events/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "5"
+            ]
+          ],
+          "body": {
+            "name": "events",
+            "kind": "lake",
+            "write_mode": "append_only",
+            "schema_revision": 5,
+            "key": [],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "event",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "at",
+                "type": "bigint",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": false,
+                "on_conflict_required": false
+              },
+              "update": false,
+              "delete": false,
+              "representation": false,
+              "idempotency_key": false
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/events",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "Prefer": null
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "event": "e0",
+              "at": 0
+            },
+            {
+              "event": "e1",
+              "at": 1
+            }
+          ]
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "5"
+            ]
+          ],
+          "body": [
+            {
+              "index": 0,
+              "status": "appended",
+              "retryable": null
+            },
+            {
+              "index": 1,
+              "status": "outcome_unknown",
+              "retryable": "with_care",
+              "hint": "The row may be stored. Send the same row again; an identical row is stored once."
+            }
+          ]
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "PartialWrite",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true,
+        "partial": {
+          "committed": [
+            [
+              0,
+              1
+            ]
+          ],
+          "failed": [],
+          "unknown": [
+            [
+              1,
+              2
+            ]
+          ],
+          "not_sent": [],
+          "lake_rows": [
+            [
+              0,
+              "appended",
+              null
+            ],
+            [
+              1,
+              "outcome_unknown",
+              "with_care"
+            ]
+          ],
+          "cause": {
+            "class": "Retryable",
+            "code": "outcome_unknown",
+            "outcome_unknown": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "one_chunk_lost_reply_is_bare_transport",
+    "write": {
+      "table": "events",
+      "op": "insert",
+      "body": [
+        {
+          "event": "e0",
+          "at": 0
+        },
+        {
+          "event": "e1",
+          "at": 1
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/events/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "5"
+            ]
+          ],
+          "body": {
+            "name": "events",
+            "kind": "lake",
+            "write_mode": "append_only",
+            "schema_revision": 5,
+            "key": [],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "event",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "at",
+                "type": "bigint",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": false,
+                "on_conflict_required": false
+              },
+              "update": false,
+              "delete": false,
+              "representation": false,
+              "idempotency_key": false
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/events",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "Prefer": null
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "event": "e0",
+              "at": 0
+            },
+            {
+              "event": "e1",
+              "at": 1
+            }
+          ]
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "one_chunk_504_keeps_the_server_error",
+    "write": {
+      "table": "events",
+      "op": "insert",
+      "body": [
+        {
+          "event": "e0",
+          "at": 0
+        },
+        {
+          "event": "e1",
+          "at": 1
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/events/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "5"
+            ]
+          ],
+          "body": {
+            "name": "events",
+            "kind": "lake",
+            "write_mode": "append_only",
+            "schema_revision": 5,
+            "key": [],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "event",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "at",
+                "type": "bigint",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": false,
+                "on_conflict_required": false
+              },
+              "update": false,
+              "delete": false,
+              "representation": false,
+              "idempotency_key": false
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/events",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "Prefer": null
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "event": "e0",
+              "at": 0
+            },
+            {
+              "event": "e1",
+              "at": 1
+            }
+          ]
+        },
+        "reply": {
+          "status": 504,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "outcome_unknown",
+            "message": "The outcome of the write is not known.",
+            "details": null,
+            "hint": "The write may have been applied. Repeat the same request with the same Idempotency-Key to get the stored result.",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "outcome_unknown",
+        "status": 504,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "lost_reply_after_an_appended_chunk_is_partial",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "files",
+        "lake"
+      ],
+      "limits": {
+        "max_rows": 1000,
+        "max_body_rows": 1,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "write": {
+      "table": "events",
+      "op": "insert",
+      "body": [
+        {
+          "event": "e0",
+          "at": 0
+        },
+        {
+          "event": "e1",
+          "at": 1
+        },
+        {
+          "event": "e2",
+          "at": 2
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/events/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "5"
+            ]
+          ],
+          "body": {
+            "name": "events",
+            "kind": "lake",
+            "write_mode": "append_only",
+            "schema_revision": 5,
+            "key": [],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "event",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "at",
+                "type": "bigint",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": false,
+                "on_conflict_required": false
+              },
+              "update": false,
+              "delete": false,
+              "representation": false,
+              "idempotency_key": false
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/events",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "Prefer": null
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "event": "e0",
+              "at": 0
+            }
+          ]
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "5"
+            ]
+          ],
+          "body": [
+            {
+              "index": 0,
+              "status": "appended",
+              "retryable": null
+            }
+          ]
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/events",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "Prefer": null
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "event": "e1",
+              "at": 1
+            }
+          ]
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "PartialWrite",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true,
+        "partial": {
+          "committed": [
+            [
+              0,
+              1
+            ]
+          ],
+          "failed": [],
+          "unknown": [
+            [
+              1,
+              2
+            ]
+          ],
+          "not_sent": [
+            [
+              2,
+              3
+            ]
+          ],
+          "lake_rows": [
+            [
+              0,
+              "appended",
+              null
+            ]
+          ],
+          "cause": {
+            "class": "Transport",
+            "code": "outcome_unknown",
+            "outcome_unknown": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "lost_reply_on_a_resend_is_unknown_for_its_rows",
+    "write": {
+      "table": "events",
+      "op": "insert",
+      "body": [
+        {
+          "event": "e0",
+          "at": 0
+        },
+        {
+          "event": "e1",
+          "at": 1
+        },
+        {
+          "event": "e2",
+          "at": 2
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/events/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "5"
+            ]
+          ],
+          "body": {
+            "name": "events",
+            "kind": "lake",
+            "write_mode": "append_only",
+            "schema_revision": 5,
+            "key": [],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "event",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "at",
+                "type": "bigint",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": false,
+                "on_conflict_required": false
+              },
+              "update": false,
+              "delete": false,
+              "representation": false,
+              "idempotency_key": false
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/events",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "Prefer": null
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "event": "e0",
+              "at": 0
+            },
+            {
+              "event": "e1",
+              "at": 1
+            },
+            {
+              "event": "e2",
+              "at": 2
+            }
+          ]
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "5"
+            ]
+          ],
+          "body": [
+            {
+              "index": 0,
+              "status": "unavailable",
+              "retryable": "yes",
+              "hint": "Temporary failure. Send the same row again after a short delay."
+            },
+            {
+              "index": 1,
+              "status": "appended",
+              "retryable": null
+            },
+            {
+              "index": 2,
+              "status": "unavailable",
+              "retryable": "yes",
+              "hint": "Temporary failure. Send the same row again after a short delay."
+            }
+          ]
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/events",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "Prefer": null
+          },
+          "delay_ms": 200,
+          "body": [
+            {
+              "event": "e0",
+              "at": 0
+            },
+            {
+              "event": "e2",
+              "at": 2
+            }
+          ]
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "PartialWrite",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true,
+        "partial": {
+          "committed": [
+            [
+              1,
+              2
+            ]
+          ],
+          "failed": [],
+          "unknown": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "not_sent": [],
+          "lake_rows": [
+            [
+              0,
+              "unavailable",
+              "yes"
+            ],
+            [
+              1,
+              "appended",
+              null
+            ],
+            [
+              2,
+              "unavailable",
+              "yes"
+            ]
+          ],
+          "cause": {
+            "class": "Transport",
+            "code": "outcome_unknown",
+            "outcome_unknown": true
+          }
+        }
+      }
+    }
+  }
+]

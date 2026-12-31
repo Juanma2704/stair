@@ -1,0 +1,18 @@
+Stair
+Copyright 2026 Juan Martin Varela
+
+Stair is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product bundles software under the Apache License, Version 2.0. Their
+notices follow. More third-party notices are in THIRD_PARTY_NOTICES.md.
+
+Apache Iceberg Rust
+Copyright 2023-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+iceberg-compaction (nimtable)
+https://github.com/nimtable/iceberg-compaction
+Licensed under the Apache License, Version 2.0. The project ships no NOTICE
+file and no copyright line.

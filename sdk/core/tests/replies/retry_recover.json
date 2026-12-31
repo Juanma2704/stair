@@ -1,0 +1,286 @@
+[
+  {
+    "name": "two_503_then_200",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 400
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "principal": "user:svc",
+            "superadmin": false,
+            "role": "admin",
+            "right": "writer",
+            "server": {
+              "version": "0.1.0",
+              "features": [
+                "files"
+              ],
+              "limits": {
+                "max_rows": 1000,
+                "max_body_rows": 1000,
+                "max_body_bytes": 1048576,
+                "max_in_list": 100
+              }
+            }
+          }
+        }
+      }
+    ],
+    "end": "done"
+  },
+  {
+    "name": "with_care_then_200",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 504,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "outcome_unknown",
+            "message": "The outcome of the write is not known.",
+            "details": null,
+            "hint": "The write may have been applied. Read the affected rows before you send it again.",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "principal": "user:svc",
+            "superadmin": false,
+            "role": "admin",
+            "right": "writer",
+            "server": {
+              "version": "0.1.0",
+              "features": [
+                "files"
+              ],
+              "limits": {
+                "max_rows": 1000,
+                "max_body_rows": 1000,
+                "max_body_bytes": 1048576,
+                "max_in_list": 100
+              }
+            }
+          }
+        }
+      }
+    ],
+    "end": "done"
+  },
+  {
+    "name": "not_sent_then_200",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "fault": "not_sent"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "principal": "user:svc",
+            "superadmin": false,
+            "role": "admin",
+            "right": "writer",
+            "server": {
+              "version": "0.1.0",
+              "features": [
+                "files"
+              ],
+              "limits": {
+                "max_rows": 1000,
+                "max_body_rows": 1000,
+                "max_body_bytes": 1048576,
+                "max_in_list": 100
+              }
+            }
+          }
+        }
+      }
+    ],
+    "end": "done"
+  },
+  {
+    "name": "unknown_then_200",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "principal": "user:svc",
+            "superadmin": false,
+            "role": "admin",
+            "right": "writer",
+            "server": {
+              "version": "0.1.0",
+              "features": [
+                "files"
+              ],
+              "limits": {
+                "max_rows": 1000,
+                "max_body_rows": 1000,
+                "max_body_bytes": 1048576,
+                "max_in_list": 100
+              }
+            }
+          }
+        }
+      }
+    ],
+    "end": "done"
+  }
+]

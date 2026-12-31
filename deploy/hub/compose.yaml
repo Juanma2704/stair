@@ -1,0 +1,180 @@
+# SPDX-License-Identifier: Apache-2.0
+# A Stair server and its Postgres from published images, with nothing to fill in:
+#   docker compose -f oci://docker.io/<account>/stair-compose:<version> up -d --wait
+# The release workflow puts the image in place of __IMAGE__, publishes this file to Docker Hub and
+# attaches it to the GitHub release. It has no variable and no local file, so it works on its own.
+# The first start makes every secret, and keeps them in volumes. Back up `credential-key`: without
+# it the project databases cannot be opened.
+# Analytical tables are optional. Lakekeeper, the catalog inside the Stair image, has its own terms
+# of use (https://github.com/lakekeeper/lakekeeper): read them, then set all of this at each `up`:
+#   STAIR_LAKE=on STAIR_LAKEKEEPER_ACCEPT_TERMS=true docker compose ... --profile lake up -d --wait
+# Their rows are kept in SeaweedFS on this machine.
+# For your own Postgres, use deploy/quickstart/compose.yaml.
+
+name: stair-server
+
+services:
+  # Makes the secrets that are missing, for the stair image's user (10001).
+  secrets-init:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    restart: "no"
+    network_mode: none
+    entrypoint: [sh, -c]
+    command:
+      - |
+        set -eu
+        umask 077
+        cd /run/stair-secrets
+        [ -s credential-key ] || head -c 32 /dev/urandom | base64 | tr -d '\n' > credential-key
+        for name in control-token-worker control-token-table-api postgres-password s3-secret-key; do
+          [ -s "$$name" ] || head -c 32 /dev/urandom | od -An -v -tx1 | tr -d ' \n' > "$$name"
+        done
+        # Postgres and SeaweedFS each get their own secret, not the server's others.
+        cp postgres-password /run/postgres-secret/password
+        cp s3-secret-key /run/s3-secret/key
+        chown -R 10001:10001 .
+    volumes:
+      - secrets:/run/stair-secrets
+      - postgres-secret:/run/postgres-secret
+      - s3-secret:/run/s3-secret
+
+  postgres:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    restart: unless-stopped
+    environment:
+      # Read by the image's entrypoint while it is still root.
+      POSTGRES_PASSWORD_FILE: /run/postgres-secret/password
+    # CDC needs logical WAL; the Table API keeps about 14 idle sessions per org.
+    command: [postgres, -c, wal_level=logical, -c, max_connections=400]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - postgres-secret:/run/postgres-secret:ro
+    healthcheck:
+      # Over TCP: the first start answers on its socket before the database is ready.
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U postgres -d postgres]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      secrets-init: {condition: service_completed_successfully}
+
+  stair:
+    image: __IMAGE__
+    restart: unless-stopped
+    # The lake catalog takes its password in an address only, so the shell puts it there.
+    entrypoint: [tini, --, sh, -c]
+    command:
+      - STAIR_LAKEKEEPER_PG_URL="postgres://postgres:$$(cat /run/stair-secrets/postgres-password)@postgres:5432/lakekeeper?sslmode=disable" exec stair-server all
+    environment:
+      STAIR_SECRETS_DIR: /run/stair-secrets
+      # Sign-in is on, and no identity provider exists at these addresses: only the server's own
+      # tokens work. To let people sign in, set your provider's in an override file.
+      STAIR_AUTHN_ISSUER: https://stair.invalid/
+      STAIR_AUTHN_AUDIENCE: stair-local
+      STAIR_AUTHN_JWKS_URL: https://stair.invalid/jwks.json
+      # `service:bootstrap` is the token written to /var/lib/stair/admin-token on the first start.
+      STAIR_SUPERADMINS: service:bootstrap
+      STAIR_CATALOG_URL: postgres://postgres@postgres:5432/postgres?sslmode=disable
+      STAIR_CATALOG_PASSWORD_NAME: postgres-password
+      STAIR_ORG_PG_HOST: postgres
+      STAIR_ORG_PG_USER: postgres
+      STAIR_ORG_PG_PASSWORD_SECRET: postgres-password
+      # Postgres is on the Compose network and speaks no TLS.
+      STAIR_ORG_PG_SSLMODE: disabled
+      STAIR_TABLE_API_ORG_URL: http://127.0.0.1:6601
+      # No value here: these two come from your shell, and without them there is no lake.
+      STAIR_LAKE:
+      STAIR_LAKEKEEPER_ACCEPT_TERMS:
+      # Read only when the lake is on.
+      STAIR_S3_BUCKET: stair
+      STAIR_S3_ENDPOINT: http://seaweedfs:8333
+      STAIR_S3_ACCESS_KEY_ID: stair
+      STAIR_S3_SECRET_ACCESS_KEY_FILE: /run/stair-secrets/s3-secret-key
+    ports:
+      # This machine only. Put a proxy that ends TLS in front of it.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - data:/var/lib/stair
+      - secrets:/run/stair-secrets:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+      seaweedfs-bucket: {condition: service_completed_successfully, required: false}
+
+  # Profile `lake`: S3-compatible storage, with no port outside the Compose network.
+  seaweedfs:
+    profiles: [lake]
+    image: chrislusf/seaweedfs:4.00@sha256:dcbccdc9f33689d43ca3d1fb73d2baa319f8307c59d7923191b993ddc85ba6f8
+    restart: unless-stopped
+    entrypoint: [sh, -c]
+    command:
+      - AWS_SECRET_ACCESS_KEY="$$(cat /run/s3-secret/key)" exec /entrypoint.sh server -dir=/data -s3 -s3.config=/etc/seaweedfs/iam.json
+    environment:
+      AWS_ACCESS_KEY_ID: stair
+    configs:
+      - source: seaweedfs-roles
+        target: /etc/seaweedfs/iam.json
+    volumes:
+      - lake:/data
+      - s3-secret:/run/s3-secret:ro
+    healthcheck:
+      test: [CMD-SHELL, wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    depends_on:
+      secrets-init: {condition: service_completed_successfully}
+
+  seaweedfs-bucket:
+    profiles: [lake]
+    image: chrislusf/seaweedfs:4.00@sha256:dcbccdc9f33689d43ca3d1fb73d2baa319f8307c59d7923191b993ddc85ba6f8
+    restart: "no"
+    entrypoint: [/bin/sh, -c]
+    command: ["echo 's3.bucket.create -name stair' | weed shell -master=seaweedfs:9333"]
+    depends_on:
+      seaweedfs: {condition: service_healthy}
+
+configs:
+  # The quick start's roles file (deploy/quickstart/seaweedfs/iam.json), which Lakekeeper needs.
+  seaweedfs-roles:
+    content: |
+      {
+        "identities": [
+          {
+            "name": "stair",
+            "credentials": [
+              {"accessKey": "PLACEHOLDER-set-by-STAIR_S3_ACCESS_KEY_ID", "secretKey": "PLACEHOLDER-set-by-STAIR_S3_SECRET_ACCESS_KEY"}
+            ],
+            "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+          }
+        ],
+        "sts": {"issuer": "stair-quickstart", "tokenDuration": "1h", "maxSessionLength": "12h"},
+        "roles": [
+          {
+            "roleName": "LakekeeperRole",
+            "roleArn": "arn:aws:iam::role/LakekeeperRole",
+            "trustPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [{"Effect": "Allow", "Principal": {"AWS": "*"}, "Action": "sts:AssumeRole"}]
+            },
+            "attachedPolicies": ["LakekeeperS3Access"]
+          }
+        ],
+        "policies": [
+          {
+            "name": "LakekeeperS3Access",
+            "document": {
+              "Version": "2012-10-17",
+              "Statement": [{"Effect": "Allow", "Action": ["s3:*"], "Resource": ["arn:aws:s3:::*", "arn:aws:s3:::*/*"]}]
+            }
+          }
+        ]
+      }
+
+volumes:
+  pgdata:
+  data:
+  secrets:
+  postgres-secret:
+  s3-secret:
+  lake:

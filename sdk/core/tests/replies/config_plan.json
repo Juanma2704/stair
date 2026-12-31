@@ -1,0 +1,263 @@
+[
+  {
+    "name": "plan_rows_parse",
+    "config": {
+      "op": "plan",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/plan",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "revision": "sha256:aa",
+            "changes": [
+              {
+                "kind": "table",
+                "name": "orders",
+                "action": "create",
+                "detail": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "config": {
+        "body": {
+          "revision": "sha256:aa",
+          "changes": [
+            {
+              "kind": "table",
+              "name": "orders",
+              "action": "create",
+              "detail": ""
+            }
+          ]
+        },
+        "etag": null
+      }
+    }
+  },
+  {
+    "name": "plan_resends_after_a_503_yes",
+    "config": {
+      "op": "plan",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "\"sha256:aa\""
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/plan",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "busy",
+            "details": null,
+            "hint": "h",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/plan",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 200,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "revision": "sha256:aa",
+            "changes": [
+              {
+                "kind": "table",
+                "name": "orders",
+                "action": "create",
+                "detail": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "config": {
+        "body": {
+          "revision": "sha256:aa",
+          "changes": [
+            {
+              "kind": "table",
+              "name": "orders",
+              "action": "create",
+              "detail": ""
+            }
+          ]
+        },
+        "etag": null
+      }
+    }
+  },
+  {
+    "name": "plan_resends_after_a_lost_reply",
+    "config": {
+      "op": "plan",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/plan",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/plan",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 200,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "revision": "sha256:aa",
+            "changes": [
+              {
+                "kind": "table",
+                "name": "orders",
+                "action": "create",
+                "detail": ""
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "end": "done"
+  }
+]

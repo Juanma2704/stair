@@ -1,0 +1,347 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The website's brand: black and white, lime for details, hairline borders.
+   Tokens follow stairweb's src/styles/tokens.css and its /brand page. */
+@font-face {
+  font-family: 'Manrope';
+  src: url('./fonts/manrope-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Code Pro';
+  src: url('./fonts/source-code-pro-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root,
+.dark {
+  --stair-accent: #d1fe17;
+  --stair-surface: #0a0a0a;
+  --stair-raised: #111111;
+  --stair-border: #242424;
+  --stair-border-strong: #2e2e2e;
+  --stair-border-badge: #3a3a3a;
+  --stair-border-hover: #454545;
+  --stair-text: #edefee;
+  --stair-muted: #989a99;
+
+  --vp-font-family-mono: 'Source Code Pro', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --vp-c-bg: #000000;
+  --vp-c-bg-alt: #000000;
+  --vp-c-bg-soft: var(--stair-surface);
+  --vp-c-bg-elv: var(--stair-surface);
+  --vp-c-text-1: var(--stair-text);
+  --vp-c-text-2: var(--stair-muted);
+  --vp-c-text-3: #6f7170;
+  --vp-c-divider: #1f1f1f;
+  --vp-c-border: var(--stair-border-strong);
+  --vp-c-gutter: #1f1f1f;
+
+  --vp-c-brand-1: var(--stair-text);
+  --vp-c-brand-2: #ffffff;
+  --vp-c-brand-3: #ffffff;
+  --vp-c-brand-soft: rgb(255 255 255 / 0.08);
+
+  --vp-code-bg: var(--stair-raised);
+  --vp-code-color: var(--stair-text);
+  --vp-code-link-color: var(--stair-text);
+  --vp-code-block-bg: var(--stair-surface);
+  --vp-code-tab-divider: var(--stair-border);
+
+  --vp-button-brand-bg: var(--stair-text);
+  --vp-button-brand-text: #000000;
+  --vp-button-brand-border: var(--stair-text);
+  --vp-button-brand-hover-bg: #cfd1d0;
+  --vp-button-brand-hover-text: #000000;
+  --vp-button-brand-hover-border: #cfd1d0;
+  --vp-button-brand-active-bg: #b4b6b5;
+  --vp-button-brand-active-text: #000000;
+
+  --vp-local-search-highlight-bg: var(--stair-text);
+  --vp-local-search-highlight-text: #000000;
+}
+
+h1,
+h2,
+h3,
+.VPNavBarTitle .title {
+  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+}
+:focus-visible {
+  outline: 2px solid var(--stair-accent);
+  outline-offset: 3px;
+}
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.vp-doc a {
+  text-underline-offset: 3px;
+}
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--stair-border);
+  border-radius: 8px;
+}
+.vp-code-group .tabs {
+  border: 1px solid var(--stair-border);
+  border-bottom: 0;
+}
+.vp-code-group div[class*='language-'] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Callouts: one grey panel, no coloured fills. */
+.vp-doc .custom-block {
+  background: var(--stair-surface);
+  border: 1px solid var(--stair-border);
+  border-radius: 10px;
+  color: var(--stair-text);
+}
+
+/* The "Enterprise" mark in the sidebar and in headings. */
+.ee {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border: 1px solid var(--stair-border-badge);
+  border-radius: 999px;
+  font: 400 10px/16px var(--vp-font-family-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--stair-muted);
+  vertical-align: middle;
+}
+
+/* A markdown list wrapped in <div class="cards"> reads as a grid of cards.
+   On GitHub it stays a plain list. */
+.vp-doc .cards ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+}
+.vp-doc .cards li {
+  position: relative;
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--stair-surface);
+  border: 1px solid var(--stair-border);
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--stair-muted);
+  transition: border-color 0.2s;
+}
+.vp-doc .cards li:hover {
+  border-color: var(--stair-border-hover);
+}
+.vp-doc .cards li strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: var(--stair-text);
+}
+.vp-doc .cards li a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole card is the link. */
+.vp-doc .cards li a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+/* Sidebar group icons. */
+.VPSidebar .side-ico {
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The docs home: a title beside an agent prompt, then rows of heading and tiles. */
+.docs-home .VPDoc .container,
+.docs-home .VPDoc .content,
+.docs-home .VPDoc .content-container {
+  max-width: 1080px;
+}
+
+.vp-doc .home-hero {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+  padding: 24px 0 48px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.vp-doc .home-intro {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.vp-doc .home-mark {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--stair-border);
+  border-radius: 14px;
+  background: var(--stair-surface);
+}
+.vp-doc .home-intro h1 {
+  margin: 0 0 8px;
+  font-size: 2.25rem;
+  line-height: 1.2;
+}
+.vp-doc .home-intro p {
+  margin: 0;
+  color: var(--stair-muted);
+}
+.vp-doc .home-prompt {
+  min-width: 0;
+}
+.vp-doc .home-prompt .vp-code-group {
+  margin: 0;
+}
+.vp-doc .home-prompt pre code {
+  white-space: pre-wrap;
+  font-size: 13px;
+}
+
+.vp-doc .home-row {
+  display: grid;
+  gap: 16px 40px;
+  padding: 40px 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.vp-doc .home-row:last-of-type {
+  border-bottom: 0;
+}
+.vp-doc .home-side h2 {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  font-size: 1.35rem;
+}
+.vp-doc .home-side p {
+  margin: 0;
+  color: var(--stair-muted);
+  font-size: 14px;
+}
+
+.vp-doc .home-tiles ul,
+.vp-doc .home-cards ul,
+.vp-doc .home-links ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vp-doc .home-tiles ul {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.vp-doc .home-cards ul {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.vp-doc .home-links ul {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.vp-doc .home-tiles li,
+.vp-doc .home-cards li,
+.vp-doc .home-links li {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--stair-border);
+  border-radius: 10px;
+  background: var(--stair-surface);
+  transition: border-color 0.2s;
+}
+.vp-doc .home-tiles li:hover,
+.vp-doc .home-cards li:hover,
+.vp-doc .home-links li:hover {
+  border-color: var(--stair-border-hover);
+}
+.vp-doc .home-row li a {
+  color: var(--stair-text);
+  text-decoration: none;
+}
+/* The whole box is the link. */
+.vp-doc .home-row li a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+.vp-doc .home-tiles li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+}
+.vp-doc .home-links li {
+  padding: 12px 16px;
+  font-size: 14px;
+}
+.vp-doc .home-cards li {
+  padding: 18px 20px;
+  color: var(--stair-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.vp-doc .home-cards li strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.vp-doc .tile-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--stair-border-strong);
+  border-radius: 10px;
+  background: var(--stair-raised);
+}
+.vp-doc .card-icon {
+  display: block;
+  margin-bottom: 12px;
+}
+.vp-doc .home-row .ico {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--stair-text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vp-doc .mono {
+  font: 400 14px/1 var(--vp-font-family-mono);
+  color: var(--stair-text);
+}
+
+@media (min-width: 1100px) {
+  .vp-doc .home-hero {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vp-doc .home-row {
+    grid-template-columns: 260px 1fr;
+  }
+}

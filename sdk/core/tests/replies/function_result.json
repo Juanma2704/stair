@@ -1,0 +1,252 @@
+[
+  {
+    "name": "void_204_is_none",
+    "function": {
+      "name": "bump",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "reply": {
+          "status": 204,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "function": null
+    }
+  },
+  {
+    "name": "scalar_200_is_its_text",
+    "function": {
+      "name": "greet",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/greet",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "\"hello\""
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "function": "\"hello\""
+    }
+  },
+  {
+    "name": "rows_200_are_the_body_as_sent",
+    "function": {
+      "name": "my fn",
+      "args": {
+        "n": 2
+      }
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/my%20fn",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {
+            "n": 2
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "[ {\"id\": 1} , {\"id\": 2} ]"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "function": "[ {\"id\": 1} , {\"id\": 2} ]"
+    }
+  },
+  {
+    "name": "a_201_is_unexpected",
+    "function": {
+      "name": "top",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/top",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 201,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "a_200_that_is_not_json_is_unexpected",
+    "function": {
+      "name": "top",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/top",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "not json"
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 200,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "an_unknown_name_is_the_servers_not_found",
+    "function": {
+      "name": "gone",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/gone",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "reply": {
+          "status": 404,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "PGRST202",
+            "message": "No function has this name and takes these arguments.",
+            "details": null,
+            "hint": "No function of this name takes these arguments.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "NotFound",
+        "code": "PGRST202",
+        "status": 404,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "arguments_not_an_object_fail_before_sending",
+    "function": {
+      "name": "top",
+      "args_text": "[1]"
+    },
+    "exchanges": [],
+    "end": {
+      "fail": {
+        "class": "InvalidRequest",
+        "code": "invalid_record",
+        "status": null,
+        "outcome_unknown": false
+      }
+    }
+  }
+]

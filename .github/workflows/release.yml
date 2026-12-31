@@ -1,0 +1,397 @@
+# SPDX-License-Identifier: Apache-2.0
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: v
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [ "$REF_TYPE" = tag ] || { echo "refusing: ref is not a tag"; exit 1; }
+          [ -z "$(git status --porcelain)" ] || { echo "refusing: dirty tree"; exit 1; }
+          workspace=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version *= *"\(.*\)"/\1/p}' Cargo.toml)
+          [ -n "$workspace" ] || { echo "workspace version not found"; exit 1; }
+          [ "$REF_NAME" = "v$workspace" ] || { echo "tag $REF_NAME does not equal workspace version v$workspace"; exit 1; }
+          echo "version=$workspace" >> "$GITHUB_OUTPUT"
+          case "$workspace" in *-*) echo "prerelease=true" ;; *) echo "prerelease=false" ;; esac >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: true
+      # An image name is lower case; the repository's owner need not be.
+      - id: name
+        run: echo "ghcr=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Docker Hub too, once the owner sets vars.DOCKERHUB_IMAGE, such as `account/stair`.
+      - if: vars.DOCKERHUB_IMAGE != ''
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: |
+            ghcr.io/${{ github.repository }}
+            ${{ vars.DOCKERHUB_IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=${{ needs.verify.outputs.version }}
+            type=raw,value=latest,enable=${{ needs.verify.outputs.prerelease == 'false' }}
+      - name: Refuse to overwrite a pushed tag (OS-8)
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r tag; do
+            case "$tag" in *":$VERSION") ;; *) continue ;; esac
+            if docker buildx imagetools inspect "$tag" >/dev/null 2>&1; then
+              echo "refusing: $tag already exists"; exit 1
+            fi
+          done <<< "$TAGS"
+      - id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/quickstart/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            STAIR_VERSION=${{ needs.verify.outputs.version }}
+            STAIR_REVISION=${{ github.sha }}
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+      - name: Sign image keylessly
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "${IMAGE,,}@${DIGEST}"
+      - name: Sign the Docker Hub image
+        if: vars.DOCKERHUB_IMAGE != ''
+        env:
+          IMAGE: ${{ vars.DOCKERHUB_IMAGE }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+      - uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          image: ${{ steps.name.outputs.ghcr }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: stair-image.spdx.json
+          upload-artifact: true
+          upload-artifact-retention: 7
+          artifact-name: sbom
+          upload-release-assets: false
+      - name: Record digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "$DIGEST" > image-digest.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image-digest
+          path: image-digest.txt
+
+  # deploy/hub/compose.yaml on Docker Hub, so that a server starts from one command. It goes to the
+  # image's account, and only after the same file has started a server.
+  compose:
+    needs: [verify, image]
+    if: vars.DOCKERHUB_IMAGE != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Start a server from the file, then publish it (a version is never overwritten)
+        env:
+          IMAGE: ${{ vars.DOCKERHUB_IMAGE }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          target="${IMAGE%/*}/stair-compose:$VERSION"
+          if docker buildx imagetools inspect "$target" >/dev/null 2>&1; then
+            echo "refusing: $target already exists"; exit 1
+          fi
+          sed "s|__IMAGE__|$IMAGE:$VERSION|" deploy/hub/compose.yaml > "$RUNNER_TEMP/compose.yaml"
+          cd "$RUNNER_TEMP"
+          docker compose -f compose.yaml up -d --wait
+          curl -fsS http://127.0.0.1:8080/healthz
+          docker compose -f compose.yaml down -v
+          docker compose -f compose.yaml publish -y "$target"
+
+  binaries:
+    needs: verify
+    strategy:
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, os: linux, arch: amd64 }
+          - { runner: ubuntu-22.04-arm, os: linux, arch: arm64 }
+          - { runner: macos-15-intel, os: darwin, arch: amd64 }
+          - { runner: macos-latest, os: darwin, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: true
+      - if: matrix.os == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake clang libclang-dev libssl-dev pkg-config protobuf-compiler
+      - if: matrix.os == 'darwin'
+        run: brew install cmake protobuf
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - run: cargo build --release --locked -p stair-cli -p stair-server
+        env:
+          # Homebrew's OpenSSL goes into the binary; Linux uses the system's.
+          OPENSSL_STATIC: ${{ matrix.os == 'darwin' && '1' || '0' }}
+      # A developer's Mac has no Homebrew library.
+      - if: matrix.os == 'darwin'
+        run: |
+          if otool -L target/release/stair-server | grep -E '/(opt/homebrew|usr/local)/'; then
+            echo "refusing: stair-server links a Homebrew library"; exit 1
+          fi
+      - name: Package
+        env:
+          OS: ${{ matrix.os }}
+          ARCH: ${{ matrix.arch }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          for binary in stair stair-server; do
+            name="${binary}-${VERSION}-${OS}-${ARCH}.tar.gz"
+            tar -czf "$name" -C "$GITHUB_WORKSPACE/target/release" "$binary" \
+              -C "$GITHUB_WORKSPACE" LICENSE NOTICE THIRD_PARTY_NOTICES.md
+            shasum -a 256 "$name" > "$name.sha256"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: binary-${{ matrix.os }}-${{ matrix.arch }}
+          path: stair-*
+
+  checksums:
+    needs: [verify, binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist
+          pattern: binary-*
+          merge-multiple: true
+      - name: One SHA256SUMS
+        working-directory: dist
+        run: cat stair-*.tar.gz.sha256 | sort -k2 > SHA256SUMS
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+      - name: Sign SHA256SUMS keylessly
+        working-directory: dist
+        run: cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: checksums
+          path: |
+            dist/SHA256SUMS
+            dist/SHA256SUMS.sigstore.json
+
+  # Interim download host until R5 (P13.8 D1, D7). Skipped until the owner sets vars.DOWNLOAD_BUCKET.
+  upload:
+    needs: [verify, binaries, checksums]
+    if: vars.DOWNLOAD_BUCKET != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist
+          pattern: '{binary-*,checksums}'
+          merge-multiple: true
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.DOWNLOAD_ROLE_ARN }}
+          aws-region: ${{ vars.DOWNLOAD_REGION }}
+      - name: Upload (a version is never overwritten)
+        env:
+          BUCKET: ${{ vars.DOWNLOAD_BUCKET }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          if aws s3 ls "s3://$BUCKET/v$VERSION/SHA256SUMS" >/dev/null 2>&1; then
+            echo "refusing: v$VERSION already uploaded"; exit 1
+          fi
+          aws s3 cp dist/ "s3://$BUCKET/v$VERSION/" --recursive --exclude '*.sha256'
+          aws s3 cp scripts/install.sh "s3://$BUCKET/install.sh" --cache-control 'max-age=300'
+          if [ "$PRERELEASE" = false ]; then echo "$VERSION" | aws s3 cp - "s3://$BUCKET/latest" --cache-control 'max-age=60'; fi
+
+  # One npm package, stairlabs; its binaries are optional dependencies. Set vars.NPM_PUBLISH to
+  # true and secrets.NPM_TOKEN. Needs a public server image, which `stair dev --lake` and Windows use.
+  # This job builds and tests with third-party code, so it holds no secret and no OIDC token.
+  npm-pack:
+    needs: [verify, image, binaries]
+    if: vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: true
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: ${{ runner.temp }}/dist
+          pattern: binary-*
+          merge-multiple: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # The version sdk/typescript/wasm/Cargo.lock locks; release-sdk.sh refuses another.
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: pipx install maturin==1.16.0
+      - name: Build and test the packages on the released image
+        run: |
+          set -euo pipefail
+          out=$RUNNER_TEMP/out
+          npm_out=$RUNNER_TEMP/npm
+          mkdir -p "$npm_out"
+          packaging/npm/build.sh "$VERSION" "$RUNNER_TEMP/dist" "$out"
+          for dir in "$out"/stairlabs-*; do npm pack "$dir" --pack-destination "$npm_out"; done
+          for name in linux-x64 linux-arm64 darwin-x64 darwin-arm64; do
+            (cd sdk/typescript && npm pkg set "optionalDependencies.stairlabs-$name=$VERSION")
+          done
+          image=$(sed -n 's/^const IMAGE = "\(.*\)";$/\1/p' sdk/typescript/src/deploy/local.ts)
+          # An empty Docker configuration shows a private image, which a login would hide.
+          docker --config "$(mktemp -d)" manifest inspect "$image:$VERSION" >/dev/null ||
+            { echo "refusing: $image:$VERSION is not public"; exit 1; }
+          STAIR_IMAGE="$image:$VERSION" sh scripts/release-sdk.sh
+          cp "target/sdk-release/stairlabs-$VERSION.tgz" "$npm_out"/
+          # The launcher with its binary, before anything is published.
+          mkdir "$RUNNER_TEMP/smoke" && cd "$RUNNER_TEMP/smoke"
+          printf '{ "private": true }\n' > package.json
+          npm install --no-package-lock "$npm_out/stairlabs-$VERSION.tgz" "$npm_out/stairlabs-linux-x64-$VERSION.tgz"
+          { npx --no-install stair gen types 2>&1 || true; } | grep -q '^usage: stair gen types'
+          # The starter's test on the released server binary, without Docker.
+          npx --no-install stair new "$RUNNER_TEMP/native"
+          cd "$RUNNER_TEMP/native"
+          npm install --no-package-lock "$npm_out/stairlabs-$VERSION.tgz" "$npm_out/stairlabs-linux-x64-$VERSION.tgz"
+          npm test
+          [ -z "$(docker ps --all --quiet --filter name=stair-)" ] || { echo "refusing: the test used Docker"; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/npm/*.tgz
+
+  # Holds the token, so it checks out nothing and installs nothing.
+  npm:
+    needs: [verify, npm-pack]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm-packages
+          path: npm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Publish the binary packages, then stairlabs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          tag=latest; [ "$PRERELEASE" = true ] && tag=next
+          for name in stairlabs-linux-x64 stairlabs-linux-arm64 stairlabs-darwin-x64 stairlabs-darwin-arm64 stairlabs; do
+            file=npm/$name-$VERSION.tgz
+            want=sha512-$(openssl dgst -sha512 -binary "$file" | base64 -w0)
+            have=$(npm view "$name@$VERSION" dist.integrity 2>/dev/null || true)
+            if [ -z "$have" ]; then
+              npm publish "./$file" --ignore-scripts --access public --provenance --tag "$tag"
+            elif [ "$have" != "$want" ]; then
+              # A rerun skips our own upload; anything else under this version stops the release.
+              echo "refusing: $name@$VERSION exists with other contents"; exit 1
+            fi
+          done
+
+  release:
+    needs: [verify, image, binaries, checksums]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+          IMAGE: ghcr.io/${{ github.repository }}
+          DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_IMAGE }}
+        run: |
+          set -euo pipefail
+          digest=$(cat dist/image-digest.txt)
+          lakekeeper=$(grep -o 'quay.io/lakekeeper/catalog:[^ ]*' deploy/quickstart/Dockerfile | head -n1)
+          {
+            awk -v v="$VERSION" '$0 ~ "^## \\[?" v "\\]?" {on=1; next} /^## /{on=0} on' CHANGELOG.md
+            echo
+            echo "Image: \`${IMAGE,,}:${VERSION}@${digest}\`"
+            if [ -n "$DOCKERHUB_IMAGE" ]; then echo "Docker Hub: \`${DOCKERHUB_IMAGE}:${VERSION}@${digest}\`"; fi
+            echo "Bundled Lakekeeper: \`${lakekeeper}\`"
+          } > notes.md
+          # The same file as on Docker Hub, for a Compose that cannot read it from there.
+          sed "s|__IMAGE__|${DOCKERHUB_IMAGE:-${IMAGE,,}}:${VERSION}|" deploy/hub/compose.yaml > compose.yaml
+          flags=(--draft --verify-tag --notes-file notes.md --title "$TAG")
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease)
+          gh release create "$TAG" "${flags[@]}" dist/stair-* dist/SHA256SUMS dist/SHA256SUMS.sigstore.json dist/stair-image.spdx.json compose.yaml

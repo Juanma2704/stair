@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-jwks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "JWT signature and claim checks and the JWKS key cache (P17.5 PD2)"
+
+[dependencies]
+jsonwebtoken = { workspace = true, features = ["aws_lc_rs"] }
+reqwest = { workspace = true, features = ["rustls-tls", "json"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+axum = { workspace = true }
+base64 = { workspace = true }
+futures = { workspace = true }
+tokio = { workspace = true, features = ["macros", "net", "rt", "test-util"] }

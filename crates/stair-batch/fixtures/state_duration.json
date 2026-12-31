@@ -1,0 +1,45 @@
+{
+  "generated_from": "python-engine/core/batch/functions/state_duration.py",
+  "window_start": 1786874400000,
+  "window_stop": 1786878000000,
+  "rows": [
+    {
+      "ts": 1786875000000,
+      "machine_id": "m1",
+      "execution": "ACTIVE"
+    },
+    {
+      "ts": 1786876800000,
+      "machine_id": "m1",
+      "execution": "ACTIVE"
+    },
+    {
+      "ts": 1786877400000,
+      "machine_id": "m1",
+      "execution": "SETUP"
+    },
+    {
+      "ts": 1786875900000,
+      "machine_id": "m1",
+      "execution": "IDLE"
+    }
+  ],
+  "python_row_count": 6,
+  "aggregated": [
+    {
+      "machine_id": "m1",
+      "execution": "ACTIVE",
+      "duration": 2100000.0
+    },
+    {
+      "machine_id": "m1",
+      "execution": "IDLE",
+      "duration": 900000.0
+    },
+    {
+      "machine_id": "m1",
+      "execution": "SETUP",
+      "duration": 600000.0
+    }
+  ]
+}

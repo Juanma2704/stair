@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-table-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Stair Table REST process"
+
+[features]
+# Kafka log backend; needs cmake for librdkafka (P13.7 D13).
+kafka = ["stair-bridge/kafka"]
+# The core's test keys, key server and stub router, for an edition's own tests (P13.7 ticket 7).
+test-util = ["dep:jsonwebtoken", "dep:tower", "dep:tokio-stream"]
+
+[dependencies]
+arrow = { workspace = true }
+arrow-flight = { workspace = true }
+arrow-json = { workspace = true }
+aes-gcm = { workspace = true }
+async-trait = { workspace = true }
+aws-lc-rs = { workspace = true }
+axum = { workspace = true, features = ["matched-path"] }
+chrono = { workspace = true }
+stair-bridge = { workspace = true, features = ["pglog", "s3"] }
+stair-codec = { workspace = true }
+stair-control = { workspace = true }
+stair-files = { workspace = true }
+stair-jwks = { workspace = true }
+stair-log = { workspace = true }
+stair-metrics = { workspace = true }
+# The label derives name `::prometheus_client`, so every crate that derives labels depends on it.
+prometheus-client = { workspace = true }
+stair-org = { workspace = true }
+stair-rt = { workspace = true }
+stair-runlog = { workspace = true }
+stair-table = { workspace = true }
+stair-usage = { workspace = true }
+stair-wire = { workspace = true }
+pgwire = { workspace = true }
+rcgen = { workspace = true }
+dotenvy = { workspace = true }
+form_urlencoded = { workspace = true }
+futures = { workspace = true }
+hkdf = { workspace = true }
+prost = { workspace = true }
+reqwest = { workspace = true, features = ["rustls-tls", "json"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+jsonwebtoken = { workspace = true, features = ["aws_lc_rs"], optional = true }
+base64 = { workspace = true }
+tower = { workspace = true, optional = true }
+tokio-stream = { workspace = true, optional = true }
+sqlparser = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["net"] }
+tokio-util = { workspace = true }
+tonic = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+# The FakeControl and fixtures, for the source-route tests in tests/org_config.rs.
+stair-table-api = { path = ".", features = ["test-util"] }
+stair-files = { workspace = true, features = ["test-util"] }
+stair-bridge = { workspace = true, features = ["postgres", "test-util"] }
+stair-sink = { workspace = true }
+stair-table = { workspace = true, features = ["panic-hook"] }
+jsonwebtoken = { workspace = true, features = ["aws_lc_rs"] }
+base64 = { workspace = true }
+tower = { workspace = true }
+proptest = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+tokio-postgres = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
+tokio-stream = { workspace = true }
+tracing-subscriber = { workspace = true }

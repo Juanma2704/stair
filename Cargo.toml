@@ -1,0 +1,226 @@
+# SPDX-License-Identifier: Apache-2.0
+# Workspace root only — no root package. See impl/designs/RUST_LAYOUT.md for the
+# Python -> crate map and build order.
+[workspace]
+resolver = "2"
+members = [
+    "crates/stair-rt",
+    "crates/stair-consumer",
+    "crates/stair-stream",
+    "crates/stair-bridge",
+    "crates/stair-sink",
+    "crates/stair-control",
+    "crates/stair-catalog",
+    "crates/stair-scheduler",
+    "crates/stair-batch",
+    "crates/stair-flight",
+    "crates/stair-org",
+    "crates/stair-log",
+    "crates/stair-codec",
+    "crates/stair-table",
+    "crates/stair-files",
+    "crates/stair-jwks",
+    "crates/stair-metrics",
+    "crates/stair-wire",
+    "crates/stair-usage",
+    "crates/stair-runlog",
+    "sdk/core",
+    "bins/stair-table-api",
+    "bins/stair-controller",
+    "bins/stair-worker",
+    "bins/stair-decrypt",
+    "bins/stair-cli",
+    "bins/stair-server",
+    "mcp",
+]
+exclude = [
+    # Regression harness and simulation, each its own workspace (R3).
+    "tools/stair-chaos",
+    "tools/stair-chaos/sim",
+    # Bindings, each its own workspace and lock file (P19.1 PD1).
+    "sdk/python",
+    "sdk/typescript/wasm",
+]
+
+[workspace.package]
+version = "0.2.0-rc.1"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/Juanma2704/stair"
+rust-version = "1.97"
+publish = false
+
+# Seeded from inspiration/indexing/starter-deps.toml. Add more only when a
+# crate's implementation actually needs them.
+[workspace.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal", "fs"] }
+tokio-util = "0.7"
+# stair-table-api: HTTP server only (REST design § 9.2).
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+futures = { version = "0.3", default-features = false, features = ["alloc"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# P13.9 metrics: the official Prometheus client (typed label sets, explicit registry).
+prometheus-client = "0.26"
+thiserror = "2"
+anyhow = "1"
+dotenvy = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = "1"
+md-5 = "=0.11.0"
+# stair-stream (P2.4c): no `clock`, so the crate cannot read the wall clock
+# through chrono (PHASE2_P2.4C_STREAM.md S3) and pulls no iana-time-zone.
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+bytes = "1"
+arc-swap = "1"
+# RFC-4122 uuid5 for Ingest `_record_id` (P2.5 I5). Do not hand-roll SHA-1.
+uuid = { version = "1", default-features = false, features = ["std", "v5", "v4"] }
+# stair-batch (P3.1). Arrow 58 matches datafusion 54. Declared on this ticket;
+# session / scan / execute land in tickets 4-7.
+arrow = "58"
+arrow-flight = { version = "58.4", features = ["flight-sql"] }
+arrow-json = "58"
+datafusion = { version = "54.1", default-features = false, features = [
+    "nested_expressions",
+    "crypto_expressions",
+    "datetime_expressions",
+    "encoding_expressions",
+    "regex_expressions",
+    "string_expressions",
+    "unicode_expressions",
+    "parquet",
+    "recursive_protection",
+    "sql",
+] }
+
+# gRPC control plane (stair-control): keep tonic/tonic-prost(-build) locked
+# to the same 0.x line — codegen output only matches the runtime crates
+# within a minor version.
+tonic = { version = "0.14", features = ["transport", "codegen", "router"] }
+tonic-prost = "0.14"
+tonic-prost-build = "0.14"
+tonic-health = "0.14"
+prost = "0.14"
+prost-types = "0.14"
+protoc-bin-vendored = "3"
+tokio-stream = "0.1"
+# Injected-Rng backoff jitter (rpc-client-stack.md §5): same crate + feature
+# RisingWave pins, so tests can seed a deterministic, non-crypto RNG.
+rand = { version = "0.9", features = ["small_rng"] }
+# stair-control's connector (leader.rs) and its in-memory fake-worker harness
+# (§6 of PHASE1_P1.1_WIRE_STAIR_CONTROL.md).
+tower = { version = "0.5", default-features = false, features = ["util"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+proptest = "1"
+criterion = { version = "0.5", features = ["async_tokio"] }
+
+# JobSpecStore is object-safe (Arc<dyn JobSpecStore>); async fns in traits
+# aren't dyn-compatible without this (stair-catalog, PHASE1_P1.2_CATALOG.md §5).
+async-trait = "0.1"
+# Lake read tickets LR0: a counting Iceberg storage factory registers under the fork's typetag.
+typetag = "0.2"
+# stair-catalog's SqlJobSpecStore (SQLite + Postgres by URL, locked Q2-A).
+# Runtime query()/$1 binds, not query!/query_as! — no DATABASE_URL needed at
+# build time. "migrate" gets sqlx::migrate!()/Migrator for embedded, run-at-
+# connect() migrations (locked Q8-A).
+sqlx = { version = "0.9", default-features = false, features = [
+    "runtime-tokio",
+    "tls-native-tls",
+    "sqlite",
+    "postgres",
+    "migrate",
+    "macros",
+] }
+# stair-bridge default = types + render. `client` = RW pgwire (simple_query).
+# `kafka-admin` / `kafka` = P2.4; `postgres` = P2.6; `iceberg` = P4.1 REST
+# catalog (vendored fork `vendor/iceberg-rust`, PD2).
+# Catalog must not enable any of them (`RUST_LAYOUT.md`). Controller may
+# enable `kafka-admin` only.
+iceberg = { git = "https://github.com/Juanma2704/iceberg-rust", rev = "859aca2840a10cb47f24684f4cd65905c75bc3b2" }
+iceberg-catalog-rest = { git = "https://github.com/Juanma2704/iceberg-rust", rev = "859aca2840a10cb47f24684f4cd65905c75bc3b2" }
+iceberg-storage-opendal = { git = "https://github.com/Juanma2704/iceberg-rust", rev = "859aca2840a10cb47f24684f4cd65905c75bc3b2" }
+# nimtable compaction planner and executor (P12.37 PD1); worker only.
+iceberg-compaction-core = { git = "https://github.com/nimtable/iceberg-compaction.git", rev = "65998fe" }
+# Phase 15 files: presign and HEAD (bridge feature `s3`); credentials come from the ambient AWS chain.
+aws-config = { version = "1", default-features = false, features = ["behavior-version-latest", "rt-tokio", "rustls"] }
+aws-sdk-s3 = { version = "1", default-features = false, features = ["behavior-version-latest", "rt-tokio", "default-https-client"] }
+# PgLog object store (P12 PgLog): S3 for payloads, memory for tests; `reqwest-rustls-tls` is the S3 HTTP client.
+opendal = { version = "0.59", default-features = false, features = ["services-s3", "services-memory", "reqwest-rustls-tls"] }
+reqwest = { version = "0.12", default-features = false }
+# P13.5 D1 verifier: `aws_lc_rs` backend (already in the lock); the member picks the feature.
+jsonwebtoken = { version = "12", default-features = false }
+# P14.6 PD2 source-token seal: X25519 and HKDF-SHA256, both already in the lock.
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
+hkdf = "0.12"
+# stair-mcp (P16.1): MCP protocol; features chosen in mcp/Cargo.toml.
+rmcp = { version = "=3.12.1", default-features = false }
+# stair-cli (P12.44): terminal client.
+rustyline = "14"
+comfy-table = "7"
+toml = "0.8"
+rpassword = "7"
+cliclack = "0.5"
+tokio-postgres = { version = "0.7", default-features = false, features = ["runtime"] }
+postgres-native-tls = "0.5"
+# P12.38 CDC relay session (hand-written replication protocol, U-PCDC1 fallback); already in Cargo.lock via tokio-postgres.
+postgres-protocol = "0.6"
+native-tls = "0.2"
+rdkafka = { version = "0.37", default-features = false, features = [
+    "libz",
+    "tokio",
+    "ssl",
+    "cmake-build",
+    "curl-static",
+] }
+# P6.1 field encryption (stair-stream `crypto`). Already in Cargo.lock via
+# iceberg; taken directly so the Kafka path does not grow an iceberg dep (E9).
+aes-gcm = "0.10"
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+form_urlencoded = "1.2"
+sqlparser = "0.62"
+# P13.13 PD5: the Lake front's Postgres server and its certificate. 0.42 is the last pgwire
+# whose SCRAM needs `x509-certificate`, the one license exception in deny.toml.
+pgwire = { version = "=0.42.3", default-features = false, features = ["server-api-aws-lc-rs"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+
+stair-rt = { path = "crates/stair-rt" }
+stair-consumer = { path = "crates/stair-consumer" }
+stair-stream = { path = "crates/stair-stream" }
+stair-bridge = { path = "crates/stair-bridge", default-features = false }
+stair-sink = { path = "crates/stair-sink" }
+stair-control = { path = "crates/stair-control" }
+stair-catalog = { path = "crates/stair-catalog" }
+stair-scheduler = { path = "crates/stair-scheduler" }
+stair-batch = { path = "crates/stair-batch" }
+stair-flight = { path = "crates/stair-flight" }
+stair-org = { path = "crates/stair-org" }
+stair-log = { path = "crates/stair-log" }
+stair-codec = { path = "crates/stair-codec" }
+stair-table = { path = "crates/stair-table" }
+stair-files = { path = "crates/stair-files" }
+stair-jwks = { path = "crates/stair-jwks" }
+stair-metrics = { path = "crates/stair-metrics" }
+stair-wire = { path = "crates/stair-wire" }
+stair-usage = { path = "crates/stair-usage" }
+stair-runlog = { path = "crates/stair-runlog" }
+stair-worker = { path = "bins/stair-worker" }
+
+# Dev artifacts stay small so incremental caches survive. Full DWARF on
+# DataFusion/Arrow is what blew target/debug/deps to tens of GB. Workspace
+# crates keep line tables for backtraces; crates.io deps get none.
+[profile.dev]
+incremental = true
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# nimtable names the fork at `6e974ce0`; point it at the vendored `b42cf8b2` (PD2).
+[patch."https://github.com/risingwavelabs/iceberg-rust.git"]
+iceberg = { git = "https://github.com/Juanma2704/iceberg-rust", rev = "859aca2840a10cb47f24684f4cd65905c75bc3b2" }
+iceberg-catalog-rest = { git = "https://github.com/Juanma2704/iceberg-rust", rev = "859aca2840a10cb47f24684f4cd65905c75bc3b2" }
+iceberg-storage-opendal = { git = "https://github.com/Juanma2704/iceberg-rust", rev = "859aca2840a10cb47f24684f4cd65905c75bc3b2" }
+iceberg-datafusion = { git = "https://github.com/Juanma2704/iceberg-rust", rev = "859aca2840a10cb47f24684f4cd65905c75bc3b2" }

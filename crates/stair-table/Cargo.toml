@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-table"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Stair Table domain types, errors, position token and idempotency hash"
+
+[features]
+# Test-only: lets an integration test panic the executor around COMMIT.
+panic-hook = []
+
+[dependencies]
+arrow = { workspace = true }
+async-trait = { workspace = true }
+base64 = { workspace = true }
+chrono = { workspace = true }
+stair-bridge = { workspace = true, features = ["postgres"] }
+stair-codec = { workspace = true }
+stair-log = { workspace = true }
+stair-metrics = { workspace = true }
+stair-rt = { workspace = true }
+stair-wire = { workspace = true }
+prometheus-client = { workspace = true }
+prost = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+sqlparser = { workspace = true, features = ["visitor"] }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+stair-bridge = { workspace = true, features = ["postgres", "test-util"] }
+bytes = { workspace = true }
+proptest = { workspace = true }
+stair-table = { path = ".", features = ["panic-hook"] }
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
+tracing-subscriber = { workspace = true }

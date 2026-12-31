@@ -1,0 +1,122 @@
+{
+  "tables": {
+    "customers": {
+      "kind": "operational",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    "orders": {
+      "kind": "operational",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "customer",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "total",
+          "type": "double precision"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "customer"
+          ]
+        }
+      ],
+      "dataset": "sales"
+    }
+  },
+  "functions": [
+    {
+      "name": "close_order",
+      "params": [
+        {
+          "name": "order_id",
+          "type": "bigint"
+        }
+      ],
+      "returns": "void",
+      "volatility": "volatile",
+      "sql": "update \"orders\" set \"status\" = 'closed' where \"id\" = order_id"
+    },
+    {
+      "name": "open_order_count",
+      "params": [],
+      "returns": {
+        "table": [
+          {
+            "name": "n",
+            "type": "bigint"
+          }
+        ]
+      },
+      "volatility": "stable",
+      "sql": "select count(*) as \"n\" from \"orders\" where \"status\" = 'open'"
+    },
+    {
+      "name": "open_orders_for",
+      "params": [
+        {
+          "name": "who",
+          "type": "text"
+        }
+      ],
+      "returns": "setof orders",
+      "volatility": "stable",
+      "sql": "select * from \"orders\" where \"customer\" = who and \"status\" = 'open'"
+    },
+    {
+      "name": "totals_by_customer",
+      "params": [
+        {
+          "name": "since",
+          "type": "timestamptz"
+        }
+      ],
+      "returns": {
+        "table": [
+          {
+            "name": "customer",
+            "type": "text"
+          },
+          {
+            "name": "spent",
+            "type": "double precision"
+          }
+        ]
+      },
+      "volatility": "stable",
+      "sql": "select \"customer\", cast(sum(\"total\") as double precision) as \"spent\" from \"orders\" where \"created_at\" >= since group by \"customer\""
+    }
+  ]
+}

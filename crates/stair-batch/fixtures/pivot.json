@@ -1,0 +1,34 @@
+{
+  "generated_from": "python-engine/core/batch/functions/pivot.py",
+  "agg_func": "SUM",
+  "on_column": "execution",
+  "value_column": "duration",
+  "group_by": ["batch_id", "machine_id"],
+  "rows": [
+    {"batch_id": "b1", "machine_id": "machine-1", "execution": "ACTIVE", "duration": 1200000.0},
+    {"batch_id": "b1", "machine_id": "machine-1", "execution": "IDLE", "duration": 500000.0},
+    {"batch_id": "b1", "machine_id": "machine-1", "execution": "ACTIVE", "duration": 300000.0},
+    {"batch_id": "b1", "machine_id": "machine-1", "execution": "SETUP", "duration": 400000.0},
+    {"batch_id": "b2", "machine_id": "machine-1", "execution": "ACTIVE", "duration": 900000.0},
+    {"batch_id": "b2", "machine_id": "machine-1", "execution": "CUSTOM_STATE", "duration": 100000.0}
+  ],
+  "expected_columns": ["batch_id", "machine_id", "active", "idle", "setup", "custom_state"],
+  "expected": [
+    {
+      "batch_id": "b1",
+      "machine_id": "machine-1",
+      "active": 1500000.0,
+      "idle": 500000.0,
+      "setup": 400000.0,
+      "custom_state": 0.0
+    },
+    {
+      "batch_id": "b2",
+      "machine_id": "machine-1",
+      "active": 900000.0,
+      "idle": 0.0,
+      "setup": 0.0,
+      "custom_state": 100000.0
+    }
+  ]
+}

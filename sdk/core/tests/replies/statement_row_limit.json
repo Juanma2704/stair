@@ -1,0 +1,224 @@
+[
+  {
+    "name": "equal_to_max_rows_sends",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "files"
+      ],
+      "limits": {
+        "max_rows": 2,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "statement": {
+      "sql": "SELECT e.event FROM events e",
+      "row_limit": 2
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/statements",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {
+            "statement": "SELECT e.event FROM events e",
+            "row_limit": 2
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"status\":{\"state\":\"SUCCEEDED\"},\"manifest\":{\"format\":\"JSON_ARRAY\",\"schema\":{\"column_count\":1,\"columns\":[{\"name\":\"event\",\"type_name\":\"varchar\",\"position\":0}]},\"total_row_count\":2,\"truncated\":true,\"sources\":[{\"table\":\"events\",\"engine\":\"iceberg\",\"schema_revision\":5,\"mirror_position\":null}]},\"result\":{\"row_count\":2,\"data_array\":[[\"e0\"], [\"e1\"]]}}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "statement": {
+        "rows": "[[\"e0\"], [\"e1\"]]",
+        "columns": [
+          {
+            "name": "event",
+            "type_name": "varchar",
+            "position": 0
+          }
+        ],
+        "truncated": true,
+        "sources": [
+          {
+            "table": "events",
+            "engine": "iceberg",
+            "schema_revision": 5,
+            "mirror_position": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "over_max_rows_fails_before_sending",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "files"
+      ],
+      "limits": {
+        "max_rows": 2,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "statement": {
+      "sql": "SELECT e.event FROM events e",
+      "row_limit": 3
+    },
+    "exchanges": [],
+    "end": {
+      "fail": {
+        "class": "InvalidRequest",
+        "code": "invalid_filter",
+        "status": null,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "no_facts_sends_any_row_limit",
+    "statement": {
+      "sql": "SELECT e.event FROM events e",
+      "row_limit": 5000
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/statements",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {
+            "statement": "SELECT e.event FROM events e",
+            "row_limit": 5000
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"status\":{\"state\":\"SUCCEEDED\"},\"manifest\":{\"format\":\"JSON_ARRAY\",\"schema\":{\"column_count\":1,\"columns\":[{\"name\":\"event\",\"type_name\":\"varchar\",\"position\":0}]},\"total_row_count\":2,\"truncated\":false,\"sources\":[{\"table\":\"events\",\"engine\":\"iceberg\",\"schema_revision\":5,\"mirror_position\":null}]},\"result\":{\"row_count\":2,\"data_array\":[[\"e0\"], [\"e1\"]]}}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "statement": {
+        "rows": "[[\"e0\"], [\"e1\"]]",
+        "columns": [
+          {
+            "name": "event",
+            "type_name": "varchar",
+            "position": 0
+          }
+        ],
+        "truncated": false,
+        "sources": [
+          {
+            "table": "events",
+            "engine": "iceberg",
+            "schema_revision": 5,
+            "mirror_position": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "absent_is_not_sent",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "files"
+      ],
+      "limits": {
+        "max_rows": 2,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "statement": {
+      "sql": "SELECT e.event FROM events e",
+      "row_limit": null
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/statements",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {
+            "statement": "SELECT e.event FROM events e"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"status\":{\"state\":\"SUCCEEDED\"},\"manifest\":{\"format\":\"JSON_ARRAY\",\"schema\":{\"column_count\":1,\"columns\":[{\"name\":\"event\",\"type_name\":\"varchar\",\"position\":0}]},\"total_row_count\":2,\"truncated\":false,\"sources\":[{\"table\":\"events\",\"engine\":\"iceberg\",\"schema_revision\":5,\"mirror_position\":null}]},\"result\":{\"row_count\":2,\"data_array\":[[\"e0\"], [\"e1\"]]}}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "statement": {
+        "rows": "[[\"e0\"], [\"e1\"]]",
+        "columns": [
+          {
+            "name": "event",
+            "type_name": "varchar",
+            "position": 0
+          }
+        ],
+        "truncated": false,
+        "sources": [
+          {
+            "table": "events",
+            "engine": "iceberg",
+            "schema_revision": 5,
+            "mirror_position": null
+          }
+        ]
+      }
+    }
+  }
+]

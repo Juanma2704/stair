@@ -1,0 +1,163 @@
+[
+  {
+    "name": "unknown_three_times",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 400
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "not_sent_three_times",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "fault": "not_sent"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "fault": "not_sent"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 400
+        },
+        "fault": "not_sent"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "unavailable",
+        "status": null
+      }
+    }
+  },
+  {
+    "name": "unknown_then_refused",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": 50
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 50
+        },
+        "fault": "not_sent"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "unavailable",
+        "status": null
+      }
+    }
+  }
+]

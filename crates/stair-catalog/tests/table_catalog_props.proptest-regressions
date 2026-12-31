@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc a0790eb5168c9f470ba0a428498eb97551ab2c934bc1f7d675f25e845aa6a736 # shrinks to events = [Mint { org: 0, table: false, label: None, dataset: None }, Mint { org: 0, table: false, label: None, dataset: None }, Mint { org: 0, table: false, label: None, dataset: None }, Mint { org: 1, table: false, label: None, dataset: None }, Mint { org: 1, table: false, label: None, dataset: None }, Mint { org: 1, table: false, label: None, dataset: None }, Mint { org: 1, table: false, label: Some(3), dataset: None }, ReleaseLabel { lr: 1645331300145384389 }, Redeclare { lr: 5175620837304081685, label: 0 }]

@@ -1,0 +1,23 @@
+# Allow-list for the release image (P13.7 PD12): Rust sources only. No enterprise code, integrations/, docs or state.
+*
+!Cargo.toml
+!Cargo.lock
+!LICENSE
+!NOTICE
+!THIRD_PARTY_NOTICES.md
+!bins/
+!bins/**
+!crates/
+!crates/**
+!sdk/core/Cargo.toml
+!sdk/core/src/
+!sdk/core/src/**
+!mcp/Cargo.toml
+!mcp/src/
+!mcp/src/**
+!vendor/iceberg-rust/
+!vendor/iceberg-rust/**
+!deploy/quickstart/third-party/
+!deploy/quickstart/third-party/**
+**/target
+**/.state

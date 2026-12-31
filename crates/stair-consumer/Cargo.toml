@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-consumer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Kafka consumer loop that feeds Stair handlers"
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+test-util = ["dep:async-trait", "dep:bytes"]
+
+[dependencies]
+async-trait = { workspace = true, optional = true }
+bytes = { workspace = true, optional = true }
+stair-log = { workspace = true }
+futures = { workspace = true }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+rand = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+bytes = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt", "time", "test-util"] }
+rand = { workspace = true }
+stair-consumer = { path = ".", features = ["test-util"] }

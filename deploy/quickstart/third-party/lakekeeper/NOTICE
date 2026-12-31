@@ -1,0 +1,5 @@
+Lakekeeper (https://github.com/lakekeeper/lakekeeper), Apache License 2.0.
+The binary in this image is copied unchanged from the pinned
+quay.io/lakekeeper/catalog image named in deploy/quickstart/Dockerfile.
+The LICENSE next to this file is the Apache License 2.0 text. Replace it with the
+LICENSE (and any NOTICE) of the pinned tag if the pinned tag carries one that differs.

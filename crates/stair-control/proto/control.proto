@@ -1,0 +1,358 @@
+// SPDX-License-Identifier: Apache-2.0
+syntax = "proto3";
+
+package stair.control;
+
+import "common.proto";
+import "catalog.proto";
+
+// Served by the stair-controller. Membership RPCs are field-complete;
+// ApplyPipeline / DropPipeline / Subscribe stay thin/opaque
+// (PHASE1_P1.1_WIRE_STAIR_CONTROL.md §3). No server implementation lands
+// in P1.1 — the controller bin serves this in step 2.
+service StairControl {
+  rpc RegisterWorker(RegisterWorkerRequest) returns (RegisterWorkerResponse);
+  rpc ActivateWorker(ActivateWorkerRequest) returns (ActivateWorkerResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  // Instance-wide settings the Table API reads at boot (P13.1 D19).
+  rpc GetInstanceConfig(GetInstanceConfigRequest) returns (GetInstanceConfigResponse);
+  rpc SetSchedulable(SetSchedulableRequest) returns (SetSchedulableResponse);
+
+  rpc ApplyPipeline(ApplyPipelineRequest) returns (ApplyPipelineResponse);
+  rpc DropPipeline(DropPipelineRequest) returns (DropPipelineResponse);
+
+  rpc DeclareLakehouseTable(DeclareLakehouseTableRequest)
+      returns (DeclareLakehouseTableResponse);
+  // Read-only: one Stair Table by name for the Table API (program § 2.1, PD4).
+  // Secret *references* only; never secret material (finding 7).
+  rpc GetStairTable(GetStairTableRequest) returns (GetStairTableResponse);
+  // Read-only: names, kinds and revisions of an org's published tables,
+  // ordered by label (program § 2.6). Never cached by the client.
+  rpc ListStairTables(ListStairTablesRequest) returns (ListStairTablesResponse);
+  // Read-only: whether the controller knows an org, the worker's per-call org check
+  // (Lake read tickets LR4). Never cached by the client.
+  rpc OrgExists(OrgExistsRequest) returns (OrgExistsResponse);
+
+  rpc Subscribe(SubscribeRequest) returns (stream stair.catalog.CatalogEvent);
+
+  // P12.44 D9, D10, PD5: the controller delivers login-role passwords, query tokens
+  // and token hashes. Every call carries `authorization: Bearer <bootstrap token>`; a
+  // worker adds `x-stair-worker-id` and `x-stair-worker-secret`.
+  rpc GetRoleCredential(GetRoleCredentialRequest) returns (GetRoleCredentialResponse);
+  rpc GetQueryToken(GetQueryTokenRequest) returns (GetQueryTokenResponse);
+  // The app's runtime key of one org (P12.46 SA8), for the callers that GetRoleCredential
+  // admits for that org. Absent when the org has none. A key id is not a secret.
+  rpc GetRuntimeKey(GetRuntimeKeyRequest) returns (GetRuntimeKeyResponse);
+  rpc ListTokenHashes(ListTokenHashesRequest) returns (ListTokenHashesResponse);
+  rpc MintServiceToken(MintServiceTokenRequest) returns (MintServiceTokenResponse);
+  rpc ListServiceTokens(ListServiceTokensRequest) returns (ListServiceTokensResponse);
+  rpc RevokeServiceToken(RevokeServiceTokenRequest) returns (RevokeServiceTokenResponse);
+
+  // P17.4: access tokens. All four are callable by the Table API only.
+  rpc CreateAccessToken(CreateAccessTokenRequest) returns (CreateAccessTokenResponse);
+  rpc ListAccessTokens(ListAccessTokensRequest) returns (ListAccessTokensResponse);
+  rpc RevokeAccessToken(RevokeAccessTokenRequest) returns (RevokeAccessTokenResponse);
+  rpc GetAccessToken(GetAccessTokenRequest) returns (GetAccessTokenResponse);
+  // P20.1 D5: producers report usage; each event is judged on its own and the refused ones
+  // are named by index. Answers after the accepted events are durable.
+  rpc ReportUsage(ReportUsageRequest) returns (ReportUsageResponse);
+  // P20.1 D12: one org's usage, for the Table API only.
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse);
+}
+
+message RegisterWorkerRequest {
+  stair.common.HostAddress host = 1;
+  uint32 slots                   = 2;
+  string resource_group          = 3;
+  string version                 = 4;
+  uint32 query_port              = 5; // Flight SQL port of this worker; 0 means it serves none
+  // capabilities deliberately omitted — homogeneous workers (§9.2).
+}
+message RegisterWorkerResponse {
+  uint32 worker_id                 = 1; // identity is controller-assigned, never host
+  uint64 heartbeat_interval_millis = 2;
+  bool lake_engine                 = 3; // the instance flag (P13.1 D18)
+  string worker_secret             = 4; // proves this worker on credential calls (P12.44 PD5)
+}
+
+message GetInstanceConfigRequest {
+  // Answer without waiting for a query worker, leaving the Lake fields off. The Table API's
+  // tenancy refresh sets it, so a worker restart never fails a data route (P13.7 A4-D9).
+  bool tenancy_only = 1;
+}
+message GetInstanceConfigResponse {
+  bool lake_engine     = 1; // the instance flag (P13.1 D18)
+  string query_address = 2; // `http://host:port` of the worker's Flight SQL; empty when off
+  bool files           = 3; // the instance files flag (Phase 15 PD3)
+  // Tenancy (P13.7 A4-D9). `single_org` false (enterprise) leaves the other three unset.
+  bool single_org      = 4;
+  string bound_org     = 5; // empty when the installation is free
+  bool over_limit      = 6; // more than one live org (A4-D6)
+  repeated string live_orgs = 7;
+}
+
+message ActivateWorkerRequest {
+  uint32 worker_id = 1;
+}
+message ActivateWorkerResponse {}
+
+message HeartbeatRequest {
+  uint32 worker_id = 1;
+}
+message HeartbeatResponse {}
+
+message SetSchedulableRequest {
+  uint32 worker_id  = 1;
+  bool   schedulable = 2;
+}
+message SetSchedulableResponse {}
+
+message ApplyPipelineRequest {
+  string org_id      = 1;
+  uint64 pipeline_id = 2;
+  bytes  spec        = 3; // opaque; typed payload lands with stair-catalog
+  optional uint64 expected_revision = 4;
+}
+message ApplyPipelineResponse {
+  uint64 revision = 1;
+}
+
+message DropPipelineRequest {
+  string org_id      = 1;
+  uint64 pipeline_id = 2;
+  optional uint64 expected_revision = 3;
+}
+message DropPipelineResponse {}
+
+// Retired (P4.19 D6): the handler refuses every call with Unimplemented.
+// Fields 1-7 and their names are reserved; the RPC declaration stays.
+message DeclareLakehouseTableRequest {
+  reserved 1 to 7;
+  reserved "org_id", "table", "class", "time_column", "keys",
+           "mutability_window_days", "archive";
+}
+message DeclareLakehouseTableResponse {}
+
+message SubscribeRequest {
+  uint32 worker_id = 1;
+}
+
+// What a client already holds. The controller answers `not_modified` when all
+// parts still match (program § 2.1, write-path revalidation).
+message StairTableStamp {
+  bytes  table_id           = 1; // 16 bytes
+  uint64 definition_version = 2;
+  uint64 catalog_revision   = 3;
+  // What `OperationalShape` says of `synced` and of having a mirror. Both can change while the
+  // definition and the revision stay (P12.48 ST12, ST14). False for any other shape.
+  bool   synced             = 4;
+  bool   mirrored           = 5;
+}
+
+message GetStairTableRequest {
+  string org_id = 1;
+  string table  = 2; // unqualified public-schema name
+  optional StairTableStamp known = 3;
+}
+
+message GetStairTableResponse {
+  oneof answer {
+    StairTable table = 1;
+    NotModified not_modified = 2;
+  }
+}
+
+message NotModified {}
+
+message StairTable {
+  bytes  table_id           = 1; // 16 bytes
+  // Canonical encoding of the definition body's `physical` field (U-9).
+  string physical           = 2;
+  uint64 definition_version = 3;
+  uint64 schema_revision    = 4;
+  repeated StairTableColumn columns = 5; // live columns, in column id order
+  repeated string key       = 6;          // key column names, declared order
+  string write_mode         = 7;          // upsert / append_only
+  bool   barrier_open       = 8;
+  uint64 catalog_revision   = 9;
+  string org_db_secret_ref  = 10;         // a name, never the secret
+  oneof shape {
+    OperationalShape operational = 11;
+    LakeShape lake = 12;
+    ViewShape view = 15;
+  }
+  bool   read_only          = 13;         // retired: readable, never writable
+  optional string reader_secret = 14;     // a secret name, never the secret; unset means Anonymous
+  bool   engine_owned       = 16;         // file tables: readable, written only by the file service
+  bool   traces             = 17;         // the log's answer only: `settings.traces` is on
+}
+
+message StairTableColumn {
+  uint32 id        = 1;
+  string name      = 2;
+  string data_type = 3; // lowercase SQL type name
+  bool   nullable  = 4;
+}
+
+message PgRelationRef {
+  string schema = 1;
+  string table  = 2;
+}
+
+message OperationalShape {
+  PgRelationRef relation = 1;
+  // The Iceberg mirror of the read generation (P12.38 PD4); unset while none is readable.
+  LakeTableRef mirror = 2;
+  // A pipeline syncs the table, so a write asks for its lock first (P12.48 ST6).
+  bool synced = 3;
+}
+
+// A materialized view: read-only, an Iceberg table the Batch task writes; columns are
+// discovered by the Table API through the worker engine (P12.42 D-BI7, D-BI8).
+message ViewShape {
+  LakeTableRef table = 1;
+}
+
+// The Iceberg table of a Lake table: the org's Lakekeeper namespace and the table name.
+message LakeTableRef {
+  string namespace = 1;
+  string table     = 2;
+}
+
+message LakeShape {
+  reserved 2; // `relation`: the Postgres Lake relation, removed in P12.37.
+  string producer    = 1; // parse / kafka_topic / batch / static
+  string stream      = 3;
+  string sink_writer = 4;
+  LakeLayoutWire layout = 5;
+  LakeTableRef table = 6;
+}
+
+// Input of `stair_codec::LakeLayout::new`; the client validates it.
+message LakeLayoutWire {
+  uint32 revision = 1;
+  repeated LakeColumnWire columns = 2; // live and dropped
+  repeated uint32 key = 3;
+  repeated uint32 record_id_inputs = 4;
+}
+
+message LakeColumnWire {
+  uint32 id = 1;
+  string ty = 2; // bigint / double_precision / boolean / timestamp / timestamptz / varchar
+  bool   nullable = 3;
+  uint32 added_in = 4;
+  optional uint32 dropped_in = 5;
+}
+
+message ListStairTablesRequest {
+  string org_id = 1;
+  uint64 offset = 2;
+  uint64 limit  = 3;
+}
+
+message ListStairTablesResponse {
+  repeated StairTableSummary tables = 1;
+}
+
+message OrgExistsRequest {
+  string org_id = 1;
+}
+
+message OrgExistsResponse {
+  bool exists = 1;
+}
+
+message StairTableSummary {
+  string name = 1;
+  string kind = 2; // operational / lake
+  uint64 schema_revision = 3;
+  bytes table_id = 4; // 16 bytes; the id the directory resolves
+  uint32 key_columns = 5; // 0 for a keyless table and for a Lake output
+}
+
+message GetRoleCredentialRequest  { string role = 1; } // the role name: the secret name without `pg-`
+message GetRoleCredentialResponse { string password = 1; }
+message GetQueryTokenRequest      { string org_id = 1; }
+message GetQueryTokenResponse     { string token = 1; }
+message GetRuntimeKeyRequest      { string org_id = 1; }
+message GetRuntimeKeyResponse     { optional RuntimeKey key = 1; }
+message RuntimeKey                { string principal = 1; string key_id = 2; }
+// after absent: the whole list, for an older client. Present (empty for the first page): one page.
+message ListTokenHashesRequest    { optional string after = 1; }
+// next: the `after` of the next page. Absent on the last page and in a whole list.
+message ListTokenHashesResponse   { repeated QueryHash query = 1; repeated ServiceHash service = 2; optional string next = 3; }
+message QueryHash   { string org_id = 1; bytes sha256 = 2; }
+message ServiceHash { string id = 1; optional string org_id = 2; string name = 3; bytes sha256 = 4; optional string role = 5; optional string kind = 6; optional string key_id = 7; } // role: org tokens only (PD21); kind: absent means `service`, else `deploy` (P19.3 PD12)
+message MintServiceTokenRequest   { optional string org_id = 1; string name = 2; optional string role = 3; optional string kind = 4; optional string key_id = 5; optional uint32 max_live = 6; } // role: admin, writer or reader; required for an org token, refused for a global one. kind `deploy`: an org is required, a role is refused, the token is `stair-deploy.<name>.<secret>`
+message MintServiceTokenResponse  { string id = 1; string token = 2; optional string key_id = 3; }
+message ListServiceTokensRequest  { optional string org_id = 1; optional string kind = 2; } // kind: absent means `service`
+message ListServiceTokensResponse { repeated ServiceTokenInfo tokens = 1; }
+message ServiceTokenInfo { string id = 1; optional string org_id = 2; string name = 3; optional string role = 4; optional string kind = 5; optional string key_id = 6; }
+message RevokeServiceTokenRequest { string id = 1; optional string kind = 2; } // a row of another kind is NOT_FOUND; absent means `service`
+message RevokeServiceTokenResponse { bool revoked = 1; }
+
+// person: `user:<sub>`. expires_in_days: 1 to 90; absent means 7. The Table API checked that the
+// person is a member of `project`.
+message CreateAccessTokenRequest  { string person = 1; string name = 2; optional uint32 expires_in_days = 3; optional string project = 4; }
+message CreateAccessTokenResponse { AccessTokenInfo info = 1; string token = 2; } // the only copy of the secret
+message ListAccessTokensRequest   { string person = 1; }
+message ListAccessTokensResponse  { repeated AccessTokenInfo tokens = 1; }
+message AccessTokenInfo { string id = 1; string name = 2; optional string project = 3; int64 created_at = 4; int64 expires_at = 5; }
+// person: set, only that person's row; absent, any row (a superadmin). by: provenance for the log.
+message RevokeAccessTokenRequest  { string id = 1; optional string person = 2; string by = 3; }
+message RevokeAccessTokenResponse { bool revoked = 1; }
+// NOT_FOUND for an unknown id. An expired row is returned; the caller refuses it.
+message GetAccessTokenRequest     { string id = 1; }
+message GetAccessTokenResponse    { string person = 1; bytes sha256 = 2; optional string project = 3; int64 expires_at = 4; }
+enum UsageUnit {
+  USAGE_UNIT_UNSPECIFIED = 0;
+  USAGE_UNIT_STORAGE_OPERATIONAL_BYTES = 1;
+  USAGE_UNIT_STORAGE_LAKE_BYTES = 2;
+  USAGE_UNIT_STORAGE_FILES_BYTES = 3;
+  USAGE_UNIT_REQUESTS = 4;
+  USAGE_UNIT_WORKFLOW_SECONDS = 5;
+}
+message UsageWindow { int64 start_us = 1; int64 stop_us = 2; }
+message UsageEventWire {
+  bytes event_id = 1; // 16-byte UUID
+  string org_id = 2;
+  UsageUnit unit = 3;
+  oneof kind { int64 time_us = 4; UsageWindow window = 5; }
+  uint64 value = 6;
+  map<string, uint64> classes = 7; // requests only: read, write, statement, function, file
+  optional string subject = 8;     // storage only: `table:<uuid>` or `output:<label>`
+  string producer = 9;             // the producer's instance UUID
+}
+message ReportUsageRequest  { repeated UsageEventWire events = 1; } // at most 1,000
+message ReportUsageResponse { repeated UsageRefusal refused = 1; }
+enum UsageRefusalReason {
+  USAGE_REFUSAL_REASON_UNSPECIFIED = 0;
+  USAGE_REFUSAL_REASON_UNIT_NOT_FOR_CALLER = 1;
+  USAGE_REFUSAL_REASON_ORG_NOT_SERVED = 2;
+  USAGE_REFUSAL_REASON_ORG_UNKNOWN = 3;
+  USAGE_REFUSAL_REASON_VALUE_OVER_CEILING = 4;
+  USAGE_REFUSAL_REASON_MALFORMED = 5;
+}
+message UsageRefusal { uint32 index = 1; UsageRefusalReason reason = 2; }
+enum UsageGrain {
+  USAGE_GRAIN_UNSPECIFIED = 0;
+  USAGE_GRAIN_HOUR = 1;
+  USAGE_GRAIN_DAY = 2;
+  USAGE_GRAIN_MONTH = 3;
+}
+message GetUsageRequest {
+  string org_id = 1;
+  int64 from_us = 2; // hours in [from_us, to_us)
+  int64 to_us = 3;
+  UsageGrain grain = 4;
+  optional UsageUnit unit = 5;
+}
+message UsageRow {
+  UsageUnit unit = 1;
+  int64 period_start_us = 2;
+  string billed_month = 3; // `YYYY-MM`
+  int64 value = 4;         // negative for a downward adjustment
+  bool flagged = 5;
+  bool closed = 6;         // whether `billed_month` is closed
+}
+message GetUsageResponse { repeated UsageRow rows = 1; }

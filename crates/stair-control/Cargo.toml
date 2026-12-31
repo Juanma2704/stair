@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stair control-plane wire: protobuf messages and the tonic services between controller and worker"
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+stair-usage = { workspace = true }
+tonic = { workspace = true }
+tonic-prost = { workspace = true }
+prost = { workspace = true }
+prost-types = { workspace = true }
+tokio = { workspace = true, features = ["net"] }
+tokio-stream = { workspace = true, features = ["net"] }
+futures = { workspace = true }
+rand = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tokio-util = { workspace = true }
+sha2 = { workspace = true }
+subtle = "2"
+tonic-health = { workspace = true }
+tower = { workspace = true }
+hyper-util = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "macros", "rt", "test-util"] }
+proptest = { workspace = true }
+# Self dev-dependency: unifies `test-util` into this crate's own test/bench
+# builds (Cargo's dev-dependency feature unification) without making it a
+# default feature for real consumers like a future stair-worker.
+stair-control = { path = ".", features = ["test-util"] }
+
+[build-dependencies]
+tonic-prost-build = { workspace = true }
+protoc-bin-vendored = { workspace = true }
+
+[features]
+# In-memory duplex fake-worker harness (testing.rs) — client/server dialed
+# over tokio::io::duplex instead of real sockets. Exported so later crates
+# (stair-worker) can reuse it.
+test-util = []

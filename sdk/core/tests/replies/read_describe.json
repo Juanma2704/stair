@@ -1,0 +1,1393 @@
+[
+  {
+    "name": "describe_first_then_cached",
+    "read": {
+      "table": "orders"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": [
+            {
+              "id": 1
+            }
+          ]
+        }
+      }
+    ],
+    "end": "done",
+    "page": {
+      "has_more": false,
+      "columns": [
+        [
+          "id",
+          "bigint"
+        ],
+        [
+          "name",
+          "varchar"
+        ]
+      ],
+      "schema_revision": 7
+    },
+    "then": [
+      {
+        "name": "cached",
+        "read": {
+          "table": "orders"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "7"
+                ]
+              ],
+              "body": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        ],
+        "end": "done",
+        "page": {
+          "has_more": false,
+          "columns": [
+            [
+              "id",
+              "bigint"
+            ],
+            [
+              "name",
+              "varchar"
+            ]
+          ],
+          "schema_revision": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "failed_check_refetches_once",
+    "read": {
+      "table": "orders"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": [
+            {
+              "id": 1
+            }
+          ]
+        }
+      }
+    ],
+    "end": "done",
+    "then": [
+      {
+        "name": "refetch_finds_the_column",
+        "read": {
+          "table": "orders",
+          "select": "id,note"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders/describe",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "8"
+                ]
+              ],
+              "body": {
+                "name": "orders",
+                "kind": "operational",
+                "write_mode": "upsert",
+                "schema_revision": 8,
+                "key": [
+                  "id"
+                ],
+                "warnings": [],
+                "columns": [
+                  {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "key": true,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is"
+                    ]
+                  },
+                  {
+                    "name": "name",
+                    "type": "varchar",
+                    "nullable": true,
+                    "key": false,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is",
+                      "ilike"
+                    ]
+                  },
+                  {
+                    "name": "note",
+                    "type": "text",
+                    "nullable": true,
+                    "key": false,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is",
+                      "ilike"
+                    ]
+                  }
+                ],
+                "operations": {
+                  "read": {
+                    "allowed": true,
+                    "select": true,
+                    "order": true,
+                    "limit": true,
+                    "offset": true,
+                    "or": true
+                  },
+                  "insert": true,
+                  "upsert": {
+                    "allowed": true,
+                    "on_conflict_required": false
+                  },
+                  "update": true,
+                  "delete": true,
+                  "representation": true,
+                  "idempotency_key": true
+                },
+                "limits": {
+                  "max_rows": 1000,
+                  "max_body_rows": 1000,
+                  "max_in_list": 3
+                }
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders?select=id%2Cnote",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "8"
+                ]
+              ],
+              "body": [
+                {
+                  "id": 1,
+                  "note": null
+                }
+              ]
+            }
+          }
+        ],
+        "end": "done",
+        "page": {
+          "has_more": false,
+          "columns": [
+            [
+              "id",
+              "bigint"
+            ],
+            [
+              "note",
+              "text"
+            ]
+          ],
+          "schema_revision": 8
+        }
+      },
+      {
+        "name": "refetch_once_then_fail",
+        "read": {
+          "table": "orders",
+          "select": "id,missing"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders/describe",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "8"
+                ]
+              ],
+              "body": {
+                "name": "orders",
+                "kind": "operational",
+                "write_mode": "upsert",
+                "schema_revision": 8,
+                "key": [
+                  "id"
+                ],
+                "warnings": [],
+                "columns": [
+                  {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "key": true,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is"
+                    ]
+                  },
+                  {
+                    "name": "name",
+                    "type": "varchar",
+                    "nullable": true,
+                    "key": false,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is",
+                      "ilike"
+                    ]
+                  },
+                  {
+                    "name": "note",
+                    "type": "text",
+                    "nullable": true,
+                    "key": false,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is",
+                      "ilike"
+                    ]
+                  }
+                ],
+                "operations": {
+                  "read": {
+                    "allowed": true,
+                    "select": true,
+                    "order": true,
+                    "limit": true,
+                    "offset": true,
+                    "or": true
+                  },
+                  "insert": true,
+                  "upsert": {
+                    "allowed": true,
+                    "on_conflict_required": false
+                  },
+                  "update": true,
+                  "delete": true,
+                  "representation": true,
+                  "idempotency_key": true
+                },
+                "limits": {
+                  "max_rows": 1000,
+                  "max_body_rows": 1000,
+                  "max_in_list": 3
+                }
+              }
+            }
+          }
+        ],
+        "end": {
+          "fail": {
+            "class": "InvalidRequest",
+            "code": "invalid_filter",
+            "status": null,
+            "outcome_unknown": false,
+            "schema_revision": null
+          }
+        }
+      },
+      {
+        "name": "fresh_describe_is_not_refetched",
+        "read": {
+          "table": "orders",
+          "filters": [
+            [
+              "name",
+              "like",
+              "a*"
+            ]
+          ]
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders/describe",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "8"
+                ]
+              ],
+              "body": {
+                "name": "orders",
+                "kind": "operational",
+                "write_mode": "upsert",
+                "schema_revision": 8,
+                "key": [
+                  "id"
+                ],
+                "warnings": [],
+                "columns": [
+                  {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "key": true,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is"
+                    ]
+                  },
+                  {
+                    "name": "name",
+                    "type": "varchar",
+                    "nullable": true,
+                    "key": false,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is",
+                      "ilike"
+                    ]
+                  },
+                  {
+                    "name": "note",
+                    "type": "text",
+                    "nullable": true,
+                    "key": false,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is",
+                      "ilike"
+                    ]
+                  }
+                ],
+                "operations": {
+                  "read": {
+                    "allowed": true,
+                    "select": true,
+                    "order": true,
+                    "limit": true,
+                    "offset": true,
+                    "or": true
+                  },
+                  "insert": true,
+                  "upsert": {
+                    "allowed": true,
+                    "on_conflict_required": false
+                  },
+                  "update": true,
+                  "delete": true,
+                  "representation": true,
+                  "idempotency_key": true
+                },
+                "limits": {
+                  "max_rows": 1000,
+                  "max_body_rows": 1000,
+                  "max_in_list": 3
+                }
+              }
+            }
+          }
+        ],
+        "end": {
+          "fail": {
+            "class": "InvalidRequest",
+            "code": "invalid_filter",
+            "status": null,
+            "outcome_unknown": false,
+            "schema_revision": null
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "other_revision_drops_the_entry",
+    "read": {
+      "table": "orders"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "8"
+            ]
+          ],
+          "body": [
+            {
+              "id": 1
+            }
+          ]
+        }
+      }
+    ],
+    "end": "done",
+    "page": {
+      "has_more": false,
+      "columns": [
+        [
+          "id",
+          "bigint"
+        ],
+        [
+          "name",
+          "varchar"
+        ]
+      ],
+      "schema_revision": 8
+    },
+    "then": [
+      {
+        "name": "describe_again",
+        "read": {
+          "table": "orders"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders/describe",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "8"
+                ]
+              ],
+              "body": {
+                "name": "orders",
+                "kind": "operational",
+                "write_mode": "upsert",
+                "schema_revision": 8,
+                "key": [
+                  "id"
+                ],
+                "warnings": [],
+                "columns": [
+                  {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "key": true,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is"
+                    ]
+                  },
+                  {
+                    "name": "name",
+                    "type": "varchar",
+                    "nullable": true,
+                    "key": false,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is",
+                      "ilike"
+                    ]
+                  }
+                ],
+                "operations": {
+                  "read": {
+                    "allowed": true,
+                    "select": true,
+                    "order": true,
+                    "limit": true,
+                    "offset": true,
+                    "or": true
+                  },
+                  "insert": true,
+                  "upsert": {
+                    "allowed": true,
+                    "on_conflict_required": false
+                  },
+                  "update": true,
+                  "delete": true,
+                  "representation": true,
+                  "idempotency_key": true
+                },
+                "limits": {
+                  "max_rows": 1000,
+                  "max_body_rows": 1000,
+                  "max_in_list": 3
+                }
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "8"
+                ]
+              ],
+              "body": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        ],
+        "end": "done",
+        "page": {
+          "has_more": false,
+          "columns": [
+            [
+              "id",
+              "bigint"
+            ],
+            [
+              "name",
+              "varchar"
+            ]
+          ],
+          "schema_revision": 8
+        }
+      },
+      {
+        "name": "same_revision_keeps_it",
+        "read": {
+          "table": "orders"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "8"
+                ]
+              ],
+              "body": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        ],
+        "end": "done",
+        "page": {
+          "has_more": false,
+          "columns": [
+            [
+              "id",
+              "bigint"
+            ],
+            [
+              "name",
+              "varchar"
+            ]
+          ],
+          "schema_revision": 8
+        }
+      }
+    ]
+  },
+  {
+    "name": "error_reply_revision_drops_the_entry",
+    "read": {
+      "table": "orders"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "9"
+            ]
+          ],
+          "body": {
+            "code": "stale_schema",
+            "message": "The table schema has changed.",
+            "details": null,
+            "hint": "Fetch describe again.",
+            "retryable": "not_as_sent",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "stale_schema",
+        "status": 409,
+        "outcome_unknown": false,
+        "schema_revision": 9
+      }
+    },
+    "then": [
+      {
+        "name": "describe_again",
+        "read": {
+          "table": "orders"
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders/describe",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "9"
+                ]
+              ],
+              "body": {
+                "name": "orders",
+                "kind": "operational",
+                "write_mode": "upsert",
+                "schema_revision": 9,
+                "key": [
+                  "id"
+                ],
+                "warnings": [],
+                "columns": [
+                  {
+                    "name": "id",
+                    "type": "bigint",
+                    "nullable": false,
+                    "key": true,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is"
+                    ]
+                  },
+                  {
+                    "name": "name",
+                    "type": "varchar",
+                    "nullable": true,
+                    "key": false,
+                    "operators": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "is",
+                      "ilike"
+                    ]
+                  }
+                ],
+                "operations": {
+                  "read": {
+                    "allowed": true,
+                    "select": true,
+                    "order": true,
+                    "limit": true,
+                    "offset": true,
+                    "or": true
+                  },
+                  "insert": true,
+                  "upsert": {
+                    "allowed": true,
+                    "on_conflict_required": false
+                  },
+                  "update": true,
+                  "delete": true,
+                  "representation": true,
+                  "idempotency_key": true
+                },
+                "limits": {
+                  "max_rows": 1000,
+                  "max_body_rows": 1000,
+                  "max_in_list": 3
+                }
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "GET",
+              "path": "/v1/orgs/acme/tables/orders",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": null
+              },
+              "delay_ms": 0
+            },
+            "reply": {
+              "status": 200,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "Stair-Schema-Revision",
+                  "9"
+                ]
+              ],
+              "body": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        ],
+        "end": "done",
+        "page": {
+          "has_more": false,
+          "columns": [
+            [
+              "id",
+              "bigint"
+            ],
+            [
+              "name",
+              "varchar"
+            ]
+          ],
+          "schema_revision": 9
+        }
+      }
+    ]
+  }
+]

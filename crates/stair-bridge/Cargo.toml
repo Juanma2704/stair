@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Postgres session, TLS and provisioning bridge used by the Stair control plane"
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+bench = false
+
+[features]
+# Types + render compile with the default crate. Drivers are additive:
+# `client` = RW pgwire (P2.1); `kafka-admin` / `kafka` = P2.4; `postgres` = P2.6;
+# `iceberg` = P4.1 REST catalog. Catalog enables none of them (`RUST_LAYOUT.md`:
+# catalog stays default-features only). Controller may enable `kafka-admin`,
+# never `kafka`. Nobody enables `iceberg` outside this crate in P4.1.
+# `crypto` = P6.1 SecretKey (zeroize). No aes-gcm here.
+default = []
+client = ["dep:tokio", "dep:tokio-postgres"]
+kafka-admin = ["dep:rdkafka", "dep:tokio", "dep:stair-log", "dep:async-trait"]
+kafka = ["kafka-admin", "dep:serde_json", "dep:bytes", "dep:stair-log", "dep:futures", "dep:async-trait"]
+postgres = ["dep:tokio", "dep:tokio-postgres", "dep:bytes", "dep:native-tls", "dep:postgres-native-tls", "dep:stair-log", "dep:async-trait", "dep:serde_json", "dep:uuid", "metrics"]
+iceberg = ["dep:iceberg", "dep:iceberg-catalog-rest", "dep:iceberg-storage-opendal", "dep:tokio", "dep:reqwest", "dep:serde_json", "dep:async-trait", "dep:bytes", "dep:futures", "dep:typetag", "metrics"]
+cdc = ["postgres", "dep:postgres-protocol", "dep:futures"]
+pglog = ["postgres", "dep:opendal", "dep:stair-log", "dep:futures", "dep:async-trait", "dep:rand"]
+s3 = ["dep:aws-sdk-s3", "dep:aws-config", "dep:tokio"]
+crypto = ["dep:zeroize"]
+test-util = ["dep:rand"]
+# P13.9: the drivers count and time their calls. Never on in a default-features build.
+metrics = ["dep:stair-metrics", "dep:prometheus-client"]
+
+[dependencies]
+thiserror = { workspace = true }
+serde = { workspace = true, features = ["rc"] }
+tracing = { workspace = true }
+tokio = { workspace = true, optional = true, features = ["net", "rt", "sync", "time", "io-util", "macros"] }
+tokio-postgres = { workspace = true, optional = true }
+native-tls = { workspace = true, optional = true }
+postgres-native-tls = { workspace = true, optional = true }
+postgres-protocol = { workspace = true, optional = true }
+rdkafka = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+uuid = { workspace = true, optional = true }
+bytes = { workspace = true, optional = true }
+async-trait = { workspace = true, optional = true }
+stair-log = { workspace = true, optional = true }
+futures = { workspace = true, optional = true }
+rand = { workspace = true, optional = true }
+opendal = { workspace = true, optional = true }
+aws-sdk-s3 = { workspace = true, optional = true }
+aws-config = { workspace = true, optional = true }
+iceberg = { workspace = true, optional = true }
+iceberg-catalog-rest = { workspace = true, optional = true }
+iceberg-storage-opendal = { workspace = true, optional = true }
+typetag = { workspace = true, optional = true }
+reqwest = { version = "0.12", optional = true, default-features = false, features = ["json", "rustls-tls"] }
+chrono = { workspace = true, features = ["serde"] }
+sha2 = { workspace = true }
+hmac = { workspace = true }
+zeroize = { version = "1.9", optional = true }
+stair-metrics = { workspace = true, optional = true }
+prometheus-client = { workspace = true, optional = true }
+
+[dev-dependencies]
+# Runs the `crypto`-gated tests (SCRAM verifier, credential key) under `-p stair-bridge`.
+stair-bridge = { path = ".", features = ["crypto", "pglog", "test-util"] }
+anyhow = { workspace = true }
+proptest = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt", "time", "net", "io-util"] }
+tracing-subscriber = { workspace = true, features = ["registry"] }
+dotenvy = { workspace = true }
+stair-log = { workspace = true, features = ["conformance"] }
+criterion = { workspace = true }
+bytes = { workspace = true }
+postgres-protocol = { workspace = true }
+
+[[test]]
+name = "live_postgres"
+required-features = ["postgres"]
+
+[[test]]
+name = "live_key_index"
+required-features = ["postgres", "test-util"]
+
+[[test]]
+name = "live_cdc"
+required-features = ["cdc"]
+
+[[test]]
+name = "live_pglog"
+required-features = ["pglog", "test-util", "stair-log/conformance"]
+
+[[test]]
+name = "live_iceberg"
+required-features = ["iceberg"]
+
+[[example]]
+name = "kafka"
+required-features = ["kafka"]
+
+[[example]]
+name = "kafka_probe"
+required-features = ["kafka-admin"]
+
+[[example]]
+name = "iceberg_probe"
+required-features = ["iceberg"]
+
+[[bench]]
+name = "render_sql"
+harness = false
+
+[[bench]]
+name = "kafka_codec"
+harness = false
+required-features = ["kafka"]
+
+# See benches/README.md. Needs a disposable Postgres in SERVING_POSTGRES_URL.
+[[bench]]
+name = "pglog_ingest"
+harness = false
+required-features = ["pglog", "test-util"]
+
+[[test]]
+name = "live_files_s3"
+required-features = ["s3"]

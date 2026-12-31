@@ -1,0 +1,380 @@
+// SPDX-License-Identifier: Apache-2.0
+syntax = "proto3";
+
+package stair.org;
+
+// The org apply API (PHASE7_P7.11_RESOURCE_API.md D1/D2): one verb that takes a
+// whole authored org document and makes it so, plus its inverse. RetireTable
+// and PurgeTable act on one table and never read or write that document.
+// Boundary rule
+// (P7.8 W1, extended): a verb keyed by an org and spanning several pipelines
+// belongs here, not to stair.filesystem (resource id or path) and not to
+// stair.control (pipeline, worker, LogicalTableId).
+//
+// The whole client contract, restated so a generated client re-derives nothing:
+//
+//   document    the authored org JSON, UTF-8, handed to the server's decoder
+//               unchanged. Strict: unknown and retired keys are refused, and no
+//               derived name and no password literal can be authored. Never
+//               reordered, never re-encoded — byte identity is what keeps a
+//               task's fingerprint stable.
+//   by          provenance, required and non-empty after trimming, at most 700
+//               Unicode scalars, no control characters. Never authorization:
+//               the server compares it to nothing.
+//   deadline    every ApplyOrgDocument call must carry a gRPC deadline. The
+//               first hop is a foreground apply and the server refuses one
+//               without a deadline (INVALID_ARGUMENT).
+//   ids         the server resolves or allocates the org's pipeline ids. A
+//               client never chooses one and never sends one.
+//   partial     an apply is an ordered sequence of idempotent writes, and no
+//               atomicity is on offer. A hop that fails after an earlier hop
+//               committed is ABORTED, and its message names the committed hops
+//               and the failed one. Never UNAVAILABLE, never OK. Re-sending the
+//               same document converges.
+//   dataset id  never on this wire. A table's Dataset is minted asynchronously
+//               by the lakehouse path; read it with stair.control
+//               GetTableContext.
+service StairOrg {
+  // Makes the document's org exist: one Provision pipeline, the lakehouse
+  // Declares it admits, and a Batch and Sink pipeline when the document
+  // produces them. Idempotent under the same document.
+  rpc ApplyOrgDocument(ApplyOrgDocumentRequest)
+      returns (ApplyOrgDocumentResponse);
+
+  // The stored document of an org and its revision token (D-RW27). An unknown
+  // org is NOT_FOUND. A dropped org returns its last document.
+  rpc GetOrgDocument(GetOrgDocumentRequest) returns (GetOrgDocumentResponse);
+
+  // Drops every pipeline in the org's namespace and nothing else. Writes no
+  // Compass resource row and no lakehouse row: the org's Datasets and logical
+  // tables survive a drop, and trashing a leftover Dataset is an operator's
+  // separate act. Idempotent.
+  rpc DropOrg(DropOrgRequest) returns (DropOrgResponse);
+
+  // Retires one Live table. The unreleased public label must name table_id.
+  // A second call on that Retired table is success and writes nothing. An
+  // unknown label is NOT_FOUND. A table_id that is not that label is
+  // FAILED_PRECONDITION. by is provenance, the same rule as DropOrg. The call
+  // must carry a deadline, the same rule as ApplyOrgDocument.
+  rpc RetireTable(RetireTableRequest) returns (RetireTableResponse);
+
+  // Releases the label of one Retired table, drops its org-database relation
+  // when the binding names one, then deletes that binding row. A Live table is
+  // FAILED_PRECONDITION: purge does not retire. A second call, once the label
+  // is released and the binding row is gone, is success and writes nothing.
+  // by and the deadline are the same rule as RetireTable.
+  rpc PurgeTable(PurgeTableRequest) returns (PurgeTableResponse);
+
+  // Retires and purges every table, drops the other pipelines (including the
+  // batch pipeline), drops the org database this controller created,
+  // and deletes the stored document. The org id stays burned. by and the
+  // deadline are the same rule as RetireTable. A second call writes nothing.
+  rpc DestroyOrg(DestroyOrgRequest) returns (DestroyOrgResponse);
+
+  // Dry run of ApplyOrgDocument: the same decode, admission and precondition,
+  // and no write. A document the server would refuse is OK with `refused`
+  // rows, so the caller sees the problems of the first refusing stage.
+  rpc PlanOrgDocument(PlanOrgDocumentRequest) returns (PlanOrgDocumentResponse);
+
+  // Live state of every object an org holds: catalog table rows, pipeline
+  // phases, and what the org database holds. Never the stored document.
+  // An unknown org is NOT_FOUND.
+  rpc GetOrgState(GetOrgStateRequest) returns (GetOrgStateResponse);
+
+  // Every org with a stored document, and its revision token.
+  rpc ListOrgs(ListOrgsRequest) returns (ListOrgsResponse);
+  // Generates an org id, records the creator, provisions the org with
+  // {} and writes the creator as its admin.
+  rpc CreateOrg(CreateOrgRequest) returns (CreateOrgResponse);
+
+  // Writes the org record's app, production and runtime (P19.3 AM-6, PD15).
+  // The Table API calls it for an org admin only, never for a deploy key.
+  rpc SetOrgApp(SetOrgAppRequest) returns (SetOrgAppResponse);
+  // `POST /v1/orgs/{org}/materialized-views/{name}/purge` on the Table API.
+  // P19.3 PD19: drops a retired materialized view's access rows, its Iceberg table and its
+  // record, in that order. No retired view of that name is NOT_FOUND. A failure keeps the
+  // record, so the purge can run again. Never reaches a table: names are separate spaces.
+  rpc PurgeOutput(PurgeOutputRequest) returns (PurgeOutputResponse);
+  // `POST /v1/orgs/{org}/synced-tables/{name}/give-back` on the Table API (P12.48 ST10): an org
+  // admin gives a column's edits, all edits or all rows of a synced table back to the pipeline.
+  // Destructive. The Table API calls it for an org admin only, never for a deploy key or an API
+  // key. The call must carry a deadline, as ApplyOrgDocument. A label with no table is
+  // NOT_FOUND; a table that is not synced now is FAILED_PRECONDITION; a column that the table
+  // lacks, or a key or own column, is INVALID_ARGUMENT.
+  rpc GiveBack(GiveBackRequest) returns (GiveBackResponse);
+
+  // The app database login of one project (P13.13 D5): whether it has a connection
+  // string, and the string. An org with none answers state `none` with the reason.
+  // by is provenance, the same rule as DropOrg.
+  rpc GetDatabaseLogin(DatabaseLoginRequest) returns (DatabaseLoginResponse);
+
+  // Gives that login a new password and ends the connections of the old one
+  // (P13.13 D6). It waits for no apply. A project without a string is
+  // FAILED_PRECONDITION `database_login_unavailable: <reason>`.
+  rpc ChangeDatabasePassword(DatabaseLoginRequest)
+      returns (DatabaseLoginResponse);
+}
+
+enum GiveBackScope {
+  GIVE_BACK_SCOPE_UNSPECIFIED = 0; // refused
+  GIVE_BACK_SCOPE_COLUMN      = 1; // the edits of one column
+  GIVE_BACK_SCOPE_EDITS       = 2; // every edit
+  GIVE_BACK_SCOPE_ROWS        = 3; // every edit and every mark of an app
+}
+
+message GiveBackRequest {
+  string          org_id  = 1;
+  string          table   = 2; // the label, as authored
+  GiveBackScope   scope   = 3;
+  optional string column  = 4; // with the column scope, and with no other
+  bool            preview = 5; // count only, change nothing
+  string          by      = 6; // provenance, as ApplyOrgDocument
+}
+
+// What the scope removes, or with `preview` would remove. `created` and `deleted` are 0 except
+// for the rows scope; `created` is the most rows that the next sync can delete.
+message GiveBackResponse {
+  uint64 edits   = 1; // edited cells
+  uint64 created = 2; // keys that apps created
+  uint64 deleted = 3; // keys that apps deleted
+}
+
+// runtime: empty, or a `service:<name>` principal. by: provenance, as ApplyOrgDocument.
+// runtime_key_id: the id of the runtime key (P12.46 SA8); empty in a build with no API keys.
+message SetOrgAppRequest  { string org_id = 1; string app = 2; bool production = 3; string runtime = 4; string by = 5; string runtime_key_id = 6; }
+message SetOrgAppResponse {}
+
+message PurgeOutputRequest {
+  string org_id = 1;
+  string name   = 2; // as authored; the controller folds it
+  string by     = 3;
+}
+
+message PurgeOutputResponse {}
+
+message CreateOrgRequest {
+  string creator      = 1; // `user:<id>` or `service:<name>`, as the Table API authenticated it
+  bool   superadmin   = 2; // the creator is in STAIR_SUPERADMINS; no cap
+  string name         = 3; // 1 to 64 characters, no control character
+  string organization = 4; // empty, or 1 to 64 printable ASCII bytes
+  string by           = 5; // provenance, as ApplyOrgDocument
+  // As ApplyOrgDocumentRequest.deploy_id.
+  string deploy_id    = 6;
+}
+message CreateOrgResponse {
+  string org_id = 1;
+  string name   = 2;
+}
+
+message ApplyOrgDocumentRequest {
+  string org_id   = 1;
+  // The authored JSON, never bytes and never a Struct: the server's strict
+  // decode runs on the caller's own text.
+  string document = 2;
+  // Provenance. Recorded on the lakehouse rows this apply Declares.
+  string by       = 3;
+  // The token the caller's copy was pulled at (D-RW27). Absent on a first apply.
+  // An empty string is INVALID_ARGUMENT. A stale token is ABORTED with a message
+  // that starts `base_revision is stale; current=<token>`; nothing is written.
+  optional string base_revision = 4;
+  // deploy: set only by the Table API, for a caller it classified as a deploy principal.
+  // Never derived from `by`. Turns on the D8 refusals. The D9 output grant follows the org record, not this flag.
+  bool deploy = 5;
+  // source_destination: set only by the Table API's source routes (create and import). Never
+  // derived from the body. Without it, an apply that creates, adds, changes or drops a table's
+  // `origin` is refused (`origin_needs_source_route`, P14.6 D4).
+  bool source_destination = 6;
+  // A UUID the sender chooses: a request sent again with it never runs twice, and gets the
+  // result (P13.11 D15). Empty: the controller chooses one.
+  string deploy_id = 7;
+}
+
+message GetOrgDocumentRequest {
+  string org_id = 1;
+}
+message GetOrgDocumentResponse {
+  // The authored text, byte for byte.
+  string document = 1;
+  // `sha256:` and 64 lower-case hex digits over the document's UTF-8 bytes.
+  string revision = 2;
+}
+
+message ApplyOrgDocumentResponse {
+  // Absent means the document did not produce that pipeline. Present means the
+  // hop committed.
+  optional PipelineOutcome provision   = 1;
+  optional PipelineOutcome batch       = 2;
+  optional PipelineOutcome sink        = 3;
+  // The authored table names this apply Declared, not RisingWave objects.
+  repeated string declared_tables      = 4;
+  // One entry per Stair Table the apply declared, in declared order: `ready`,
+  // `deferred` (with the condition) or `not_reached`. Never stored.
+  repeated TableState tables           = 5;
+  // The stored document token when the apply completes (D-RW27).
+  string revision                      = 6;
+  // Apply-wide warnings, never stored: `source principal with no record: service:src-<id>` for
+  // each source member step 5 finds with no record (P14.6 review finding 8).
+  repeated string warnings             = 7;
+}
+
+// One Stair Table's state at the end of an apply.
+message TableState {
+  string name      = 1;
+  // `ready`, `deferred` or `not_reached`.
+  string state     = 2;
+  // The reason a table is `deferred`; empty otherwise.
+  string condition = 3;
+  // Canonical UUID text of a Stair Table; empty for a Parse or StreamQuery row.
+  string table_id  = 4;
+  // Computed from kind and key, never stored (PD-RW34).
+  repeated TableWarning warnings = 5;
+}
+
+// A warning the front end shows beside a table.
+message TableWarning { string code = 1; string message = 2; string hint = 3; }
+
+// One pipeline this apply wrote.
+message PipelineOutcome {
+  uint64 pipeline_id = 1;
+  // The namespace revision the write committed at.
+  uint64 revision    = 2;
+  // The pipeline's provision phase as the catalog spells it: `pending`,
+  // `provisioning`, `ready` or `failed`. A string for the same reason
+  // TableContextEdge.phase is one — the wire has no enum for this vocabulary.
+  string phase       = 3;
+  // Derived for rendering, `{org} {kind}` — e.g. `acme provision`. Stored
+  // nowhere, and never an identifier: the objects a user names are the source,
+  // streams, workflows, tables and sinks the document already names.
+  string label       = 4;
+}
+
+message DropOrgRequest {
+  string org_id = 1;
+  // Provenance. This verb has no column to record it in, so it is validated by
+  // the same rule and logged once.
+  string by     = 2;
+}
+message DropOrgResponse {
+  // The ids actually dropped. Empty means the org had no pipelines.
+  repeated uint64 dropped_pipeline_ids = 1;
+}
+
+message RetireTableRequest {
+  string org_id   = 1;
+  string label    = 2;
+  string table_id = 3;
+  string by       = 4;
+}
+message RetireTableResponse {}
+
+message PurgeTableRequest {
+  string org_id   = 1;
+  string label    = 2;
+  string table_id = 3;
+  string by       = 4;
+}
+message PurgeTableResponse {}
+
+message DestroyOrgRequest {
+  string org_id = 1;
+  string by     = 2;
+}
+message DestroyOrgResponse {}
+
+message PlanOrgDocumentRequest {
+  string org_id = 1;
+  // The authored JSON, the same bytes ApplyOrgDocument would receive.
+  string document = 2;
+  // The same precondition as ApplyOrgDocumentRequest.base_revision. Absent on a
+  // first plan.
+  optional string base_revision = 3;
+  // deploy: set only by the Table API, for a caller it classified as a deploy principal.
+  // Never derived from `by`. Turns on the D8 refusals. The D9 output grant follows the org record, not this flag.
+  bool deploy = 4;
+  // source_destination: as ApplyOrgDocumentRequest.source_destination, so the source routes'
+  // plan of a document that adds `origin` passes the same guard their apply does (P14.6 D4).
+  bool source_destination = 5;
+}
+// One object's planned action.
+message Change {
+  // `source`, `sink`, `function`, `stream-workflow`, `table`, `schedule`,
+  // `materialized-view`, `pipeline`, `setting`, `grant` (P19.3 AM-9), or `document` for a
+  // refusal with no object.
+  string kind   = 1;
+  string name   = 2;
+  // `create`, `change`, `retire`, `unchanged` or `refused`.
+  string action = 3;
+  // A short list of changed top-level keys, or the refusal reason. A changed or removed
+  // function with pending runs ends with `<n> pending run(s)` (P12.46 SA10).
+  string detail = 4;
+}
+message PlanOrgDocumentResponse {
+  // The stored revision token. Empty for an org with no stored document.
+  string revision = 1;
+  repeated Change changes = 2;
+}
+
+message GetOrgStateRequest {
+  string org_id = 1;
+}
+// One live object of an org.
+message StateRow {
+  // `table`, `function`, `source`, `sink`, `stream-workflow`, `schedule`,
+  // `materialized-view` or `pipeline`. A `pipeline` row named by a number is a catalog
+  // pipeline; any other name is a declared one, whose `detail` is `waiting_for <table>` while
+  // its next run cannot load that table.
+  string kind   = 1;
+  string name   = 2;
+  // `live`, `retired`, `pending`, `missing`, `unknown`, or the pipeline phase.
+  string state  = 3;
+  string detail = 4;
+  // `table` rows whose label names a table of the org: its table_id, canonical UUID text.
+  // Empty on every other row.
+  string table_id = 5;
+}
+message GetOrgStateResponse {
+  repeated StateRow rows = 1;
+}
+
+// `organization` set: only the live records with that organization id, at most 256.
+// `creator` set: only the live records of that creator, at most 256, with an empty `revision`,
+// and `total` counts all of them (P17.4 D9). Both set is INVALID_ARGUMENT.
+message ListOrgsRequest { string organization = 1; string creator = 2; }
+message OrgSummary {
+  string org_id       = 1;
+  string revision     = 2;
+  string creator      = 3; // empty when the org has no record
+  string name         = 4;
+  string organization = 5;
+  string app          = 6; // empty when the record names no app (P19.3 AM-6)
+  bool   production   = 7;
+}
+message ListOrgsResponse {
+  repeated OrgSummary orgs = 1;
+  // With `organization` or `creator` set: the count of all live records with that value.
+  uint64 total = 2;
+}
+
+message DatabaseLoginRequest {
+  string org_id = 1;
+  string by = 2;
+}
+
+// Holds a password when `state` is `ready`: never logged.
+message DatabaseLoginResponse {
+  // `ready` or `none`.
+  string state = 1;
+  // With `none`: `no_address`, `not_enforced`, `no_project_ref`,
+  // `open_database:<name>`, `vendor_database:<name>`, `next_deploy` or the step
+  // that failed.
+  string reason = 2;
+  // The connection string, only when `ready`.
+  string url = 3;
+  // `ready`, `no_address`, `no_extension` or `no_collation`. Empty when not
+  // read: with `none`, and in the answer of ChangeDatabasePassword, which opens
+  // no session in the project's database.
+  string lake = 4;
+  // Saved Lake rows that wait, and that were refused. Absent when not read.
+  optional uint64 waiting_rows = 5;
+  optional uint64 refused_rows = 6;
+}

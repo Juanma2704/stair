@@ -1,0 +1,324 @@
+[
+  {
+    "name": "list_with_cursor_and_limit",
+    "file": {
+      "op": "list",
+      "prefix": "reports/",
+      "cursor": "c1+/=",
+      "limit": 2
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/files?prefix=reports%2F&cursor=c1%2B%2F%3D&limit=2",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"entries\":[{\"type\":\"folder\",\"path\":\"reports/2026/\"},{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null,\"type\":\"file\"}],\"next_cursor\":\"c2\"}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "files": "{\"entries\":[{\"type\":\"folder\",\"path\":\"reports/2026/\"},{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null,\"type\":\"file\"}],\"next_cursor\":\"c2\"}"
+    }
+  },
+  {
+    "name": "list_root",
+    "file": {
+      "op": "list"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/files?prefix=",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"entries\":[],\"next_cursor\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "files": "{\"entries\":[],\"next_cursor\":null}"
+    }
+  },
+  {
+    "name": "list_resends_a_lost_reply",
+    "file": {
+      "op": "list",
+      "prefix": "a"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/files?prefix=a",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/files?prefix=a",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"entries\":[],\"next_cursor\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "files": "{\"entries\":[],\"next_cursor\":null}"
+    }
+  },
+  {
+    "name": "list_unreadable",
+    "file": {
+      "op": "list"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/files?prefix=",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "<html>"
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 200,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "delete_one_request",
+    "file": {
+      "op": "delete",
+      "path": "reports/q3 final.pdf"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "DELETE",
+          "path": "/v1/orgs/acme/files?path=reports%2Fq3%20final.pdf",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":true,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": "file_deleted"
+  },
+  {
+    "name": "delete_resends_on_yes",
+    "file": {
+      "op": "delete",
+      "path": "reports/q3 final.pdf"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "DELETE",
+          "path": "/v1/orgs/acme/files?path=reports%2Fq3%20final.pdf",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Retry-After",
+              "1"
+            ]
+          ],
+          "body": {
+            "code": "unavailable",
+            "message": "The service is temporarily unavailable.",
+            "details": null,
+            "hint": "Retry after the delay.",
+            "retryable": "yes",
+            "retry_after_ms": 1000
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "DELETE",
+          "path": "/v1/orgs/acme/files?path=reports%2Fq3%20final.pdf",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 1000
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":true,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": "file_deleted"
+  },
+  {
+    "name": "delete_lost_reply_is_not_resent",
+    "file": {
+      "op": "delete",
+      "path": "reports/q3 final.pdf"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "DELETE",
+          "path": "/v1/orgs/acme/files?path=reports%2Fq3%20final.pdf",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "delete_file_not_found",
+    "file": {
+      "op": "delete",
+      "path": "reports/q3 final.pdf"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "DELETE",
+          "path": "/v1/orgs/acme/files?path=reports%2Fq3%20final.pdf",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 404,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "file_not_found",
+            "message": "No current file has that path or version.",
+            "details": null,
+            "hint": "List the path to see what exists.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "NotFound",
+        "code": "file_not_found",
+        "status": 404,
+        "outcome_unknown": false
+      }
+    }
+  }
+]

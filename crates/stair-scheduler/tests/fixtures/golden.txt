@@ -1,0 +1,13 @@
+digest=ec935d1dba4ce413
+rejected:
+  (none)
+warnings:
+  MorePartitionsThanInstances { spec_id: SpecId(11), partitions: 3, instances: 1 }
+instances:
+  task=42949672960 spec=10 idx=0 worker=1 scope=1 partitions=[orders:0]
+  task=42949672961 spec=10 idx=1 worker=2 scope=1 partitions=[orders:1]
+  task=42949672962 spec=10 idx=2 worker=2 scope=1 partitions=[orders:2]
+  task=42949672963 spec=10 idx=3 worker=3 scope=1 partitions=[orders:3]
+  task=47244640256 spec=11 idx=0 worker=2 scope=1 partitions=[events:0,events:1,events:2]
+  task=51539607552 spec=12 idx=0 worker=2 scope=2 partitions=[]
+  task=51539607553 spec=12 idx=1 worker=1 scope=2 partitions=[]

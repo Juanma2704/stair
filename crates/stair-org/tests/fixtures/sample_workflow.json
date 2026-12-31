@@ -1,0 +1,7 @@
+{
+  "sources": {"sample": {"type": "kafka", "streams": [{"name": "reading"}]}},
+  "sinks": {},
+  "events": {"READING": {"topic": "sample.reading"}},
+  "message_models": {},
+  "workflows": {"sample_flow": {"tables": []}}
+}

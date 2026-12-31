@@ -1,0 +1,1376 @@
+[
+  {
+    "name": "retry_resends_the_same_key",
+    "write": {
+      "table": "orders",
+      "op": "insert",
+      "body": [
+        {
+          "id": 1,
+          "name": "n1"
+        },
+        {
+          "id": 2,
+          "name": "n2"
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "reply": {
+          "status": 201,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": "done"
+  },
+  {
+    "name": "lost_reply_and_504_resend_the_same_key",
+    "write": {
+      "table": "orders",
+      "op": "insert",
+      "body": [
+        {
+          "id": 1,
+          "name": "n1"
+        },
+        {
+          "id": 2,
+          "name": "n2"
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "reply": {
+          "status": 504,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "outcome_unknown",
+            "message": "The outcome of the write is not known.",
+            "details": null,
+            "hint": "The write may have been applied. Repeat the same request with the same Idempotency-Key to get the stored result.",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 400,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "reply": {
+          "status": 201,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": "done"
+  },
+  {
+    "name": "each_chunk_gets_a_new_key",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "files"
+      ],
+      "limits": {
+        "max_rows": 1000,
+        "max_body_rows": 2,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "write": {
+      "table": "orders",
+      "op": "insert",
+      "body": [
+        {
+          "id": 1,
+          "name": "n1"
+        },
+        {
+          "id": 2,
+          "name": "n2"
+        },
+        {
+          "id": 3,
+          "name": "n3"
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "reply": {
+          "status": 201,
+          "headers": [],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-2",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "id": 3,
+              "name": "n3"
+            }
+          ]
+        },
+        "reply": {
+          "status": 201,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": "done"
+  },
+  {
+    "name": "no_key_when_describe_refuses_keys",
+    "write": {
+      "table": "orders",
+      "op": "insert",
+      "body": [
+        {
+          "id": 1,
+          "name": "n1"
+        },
+        {
+          "id": 2,
+          "name": "n2"
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": false
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "fault": "not_sent"
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 400,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "reply": {
+          "status": 201,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": "done"
+  },
+  {
+    "name": "unkeyed_lost_reply_is_not_resent",
+    "write": {
+      "table": "orders",
+      "op": "insert",
+      "body": [
+        {
+          "id": 1,
+          "name": "n1"
+        },
+        {
+          "id": 2,
+          "name": "n2"
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": false
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "unkeyed_with_care_is_not_resent",
+    "write": {
+      "table": "orders",
+      "op": "insert",
+      "body": [
+        {
+          "id": 1,
+          "name": "n1"
+        },
+        {
+          "id": 2,
+          "name": "n2"
+        }
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": false
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/tables/orders",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": [
+            {
+              "id": 1,
+              "name": "n1"
+            },
+            {
+              "id": 2,
+              "name": "n2"
+            }
+          ]
+        },
+        "reply": {
+          "status": 504,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "outcome_unknown",
+            "message": "The outcome of the write is not known.",
+            "details": null,
+            "hint": "The write may have been applied. Repeat the same request with the same Idempotency-Key to get the stored result.",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "outcome_unknown",
+        "status": 504,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "update_is_one_keyed_patch",
+    "write": {
+      "table": "orders",
+      "op": "update",
+      "filters": [
+        [
+          "id",
+          "eq",
+          1
+        ]
+      ],
+      "body": {
+        "name": "renamed"
+      }
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PATCH",
+          "path": "/v1/orgs/acme/tables/orders?id=eq.1",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {
+            "name": "renamed"
+          }
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PATCH",
+          "path": "/v1/orgs/acme/tables/orders?id=eq.1",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": {
+            "name": "renamed"
+          }
+        },
+        "reply": {
+          "status": 204,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": "done"
+  },
+  {
+    "name": "delete_is_one_keyed_delete",
+    "write": {
+      "table": "orders",
+      "op": "delete",
+      "filters": [
+        [
+          "id",
+          "in",
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/orders/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "name": "orders",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 7,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 3
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "DELETE",
+          "path": "/v1/orgs/acme/tables/orders?id=in.%281%2C2%29",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Prefer": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 204,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": "done"
+  }
+]

@@ -1,0 +1,437 @@
+[
+  {
+    "name": "a_call_keeps_its_key_on_retry_and_with_care",
+    "function": {
+      "name": "bump",
+      "args": {
+        "by": 1
+      }
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {
+            "by": 1
+          }
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": {
+            "by": 1
+          }
+        },
+        "reply": {
+          "status": 504,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "outcome_unknown",
+            "message": "The outcome of the write is not known.",
+            "details": null,
+            "hint": "The write may have been applied. Repeat the same request with the same Idempotency-Key to get the stored result.",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 400,
+          "body": {
+            "by": 1
+          }
+        },
+        "reply": {
+          "status": 204,
+          "headers": [],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "function": null
+    },
+    "then": [
+      {
+        "name": "a_second_call_gets_another_key",
+        "function": {
+          "name": "bump",
+          "args": {}
+        },
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/v1/orgs/acme/functions/bump",
+              "headers": {
+                "Authorization": "Bearer tok-secret",
+                "Idempotency-Key": "key-2",
+                "Content-Type": "application/json"
+              },
+              "delay_ms": 0,
+              "body": {}
+            },
+            "reply": {
+              "status": 204,
+              "headers": [],
+              "body_text": ""
+            }
+          }
+        ],
+        "end": "done",
+        "outcome": {
+          "function": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "a_lost_reply_resends_with_its_key",
+    "function": {
+      "name": "bump",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": {}
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "7"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "function": "7"
+    }
+  },
+  {
+    "name": "a_with_care_reply_then_a_lost_reply_resend_with_the_key",
+    "function": {
+      "name": "top",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/top",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "reply": {
+          "status": 504,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "outcome_unknown",
+            "message": "The outcome of the write is not known.",
+            "details": null,
+            "hint": "The write may have been applied. Repeat the same request with the same Idempotency-Key to get the stored result.",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/top",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": {}
+        },
+        "fault": "unknown"
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/top",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 400,
+          "body": {}
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "[{\"id\":1}]"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "function": "[{\"id\":1}]"
+    }
+  },
+  {
+    "name": "backpressure_resends_with_the_key",
+    "function": {
+      "name": "total",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/total",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/total",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": {}
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "42.5"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "function": "42.5"
+    }
+  },
+  {
+    "name": "a_call_budget_is_three_attempts",
+    "function": {
+      "name": "bump",
+      "args": {}
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {}
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 200,
+          "body": {}
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/functions/bump",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": "key-1",
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 400,
+          "body": {}
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "The table is under backpressure.",
+            "details": null,
+            "hint": "Temporary failure. Retry the same request after a short delay, with the same Idempotency-Key if you sent one.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "backpressure",
+        "status": 503,
+        "outcome_unknown": false
+      }
+    }
+  }
+]

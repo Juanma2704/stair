@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: Apache-2.0
+# Stair quick start (P13.7 PD13). Postgres here is a convenience: in production point
+# STAIR_CATALOG_URL and STAIR_ORG_PG_* at your own Postgres 16 or later (a role with CREATEDB,
+# CREATEROLE and, for CDC, REPLICATION). Profile `lake` adds SeaweedFS storage; Lakekeeper runs
+# inside the stair image.
+# Run: cp .env.example .env, fill it, then `docker compose up -d --wait`.
+# `secrets-init` makes the server's own keys on the first start and keeps them in the `stair-secrets`
+# volume. Back up `credential-key`: without it the project databases cannot be opened.
+# Sign-in is on. The default identity provider addresses reach nothing, so only tokens made by this
+# server work; set STAIR_AUTHN_* and STAIR_SUPERADMINS in .env to let people sign in.
+
+name: stair
+
+secrets:
+  postgres-password:
+    environment: POSTGRES_PASSWORD
+
+services:
+  # Makes the server's keys where they are missing, for the stair image's user (10001).
+  secrets-init:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    restart: "no"
+    network_mode: none
+    entrypoint: [sh, -c]
+    command:
+      - |
+        set -eu
+        umask 077
+        cd /run/stair-secrets
+        [ -s credential-key ] || head -c 32 /dev/urandom | base64 | tr -d '\n' > credential-key
+        for name in control-token-worker control-token-table-api; do
+          [ -s "$$name" ] || head -c 32 /dev/urandom | od -An -v -tx1 | tr -d ' \n' > "$$name"
+        done
+        # Written on every start, so that a new password in .env reaches the server.
+        printf %s "$$POSTGRES_PASSWORD" > postgres-password
+        chown -R 10001:10001 .
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - stair-secrets:/run/stair-secrets
+
+  postgres:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-password
+    # CDC needs logical WAL; the Table API keeps about 14 idle sessions per org.
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_connections=400"]
+    secrets: [postgres-password]
+    # For your app's database connection string (`stair db`). This machine only.
+    ports:
+      - "127.0.0.1:${STAIR_PG_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, which the server of the first start's setup does not listen on.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  # A project gets its database connection string only when no other database of the server takes
+  # connections from every login, so this closes the server's own ones at each start.
+  close-databases:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    restart: "no"
+    entrypoint: [sh, -c]
+    command:
+      - |
+        set -eu
+        PGPASSWORD="$$(cat /run/secrets/postgres-password)" \
+          psql -v ON_ERROR_STOP=1 -h postgres -U postgres -d postgres <<'SQL'
+        -- Lakekeeper's database is made here, so that it is closed before anything uses it.
+        SELECT 'CREATE DATABASE lakekeeper'
+         WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'lakekeeper') \gexec
+        REVOKE CONNECT ON DATABASE postgres, template1, lakekeeper FROM PUBLIC;
+        SQL
+    secrets: [postgres-password]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  stair:
+    image: ${STAIR_IMAGE:-stair:local}
+    build:
+      context: ../..
+      dockerfile: deploy/quickstart/Dockerfile
+    restart: unless-stopped
+    command: [stair-server, all]
+    environment:
+      STAIR_SECRETS_DIR: /run/stair-secrets
+      # Sign-in. The `.invalid` defaults accept no person's token.
+      STAIR_AUTHN_ISSUER: ${STAIR_AUTHN_ISSUER:-https://stair.invalid/}
+      STAIR_AUTHN_AUDIENCE: ${STAIR_AUTHN_AUDIENCE:-stair-local}
+      STAIR_AUTHN_JWKS_URL: ${STAIR_AUTHN_JWKS_URL:-https://stair.invalid/jwks.json}
+      # `service:bootstrap` is the token written to /var/lib/stair/admin-token on first start.
+      STAIR_SUPERADMINS: ${STAIR_SUPERADMINS:-service:bootstrap}
+      STAIR_CATALOG_URL: postgres://postgres@postgres:5432/postgres?sslmode=disable
+      STAIR_CATALOG_PASSWORD_NAME: postgres-password
+      STAIR_ORG_PG_HOST: postgres
+      STAIR_ORG_PG_USER: postgres
+      STAIR_ORG_PG_PASSWORD_SECRET: postgres-password
+      # The quick-start Postgres is on the Compose network and speaks no TLS.
+      STAIR_ORG_PG_SSLMODE: disabled
+      STAIR_TABLE_API_ORG_URL: http://127.0.0.1:6601
+      # Each project's database connection string names this address. It is on this machine, so
+      # the string needs no TLS. Setting it promises that the server serves one customer only.
+      STAIR_DATABASE_LOGIN_ADDRESS: localhost:${STAIR_PG_PORT:-5433}
+      # Lake tables through that string: Postgres reaches the Lake front inside this network.
+      STAIR_LAKE_FRONT_LISTEN: 0.0.0.0:6900
+      STAIR_LAKE_FRONT_ADDRESS: stair:6900
+      # Lake is off unless .env sets STAIR_LAKE=on and the `lake` profile runs. Blank means unset.
+      STAIR_LAKE: ${STAIR_LAKE:-off}
+      # The engine that reads Lake tables. Without it each Lake read answers "unavailable".
+      STAIR_LAKE_ENGINE: ${STAIR_LAKE:-off}
+      STAIR_S3_BUCKET: ${STAIR_S3_BUCKET:-}
+      STAIR_S3_ENDPOINT: ${STAIR_S3_ENDPOINT:-}
+      STAIR_S3_REGION: ${STAIR_S3_REGION:-}
+      STAIR_S3_PATH_STYLE: ${STAIR_S3_PATH_STYLE:-}
+      STAIR_S3_STS_ROLE_ARN: ${STAIR_S3_STS_ROLE_ARN:-}
+      STAIR_S3_ACCESS_KEY_ID: ${STAIR_S3_ACCESS_KEY_ID:-}
+      STAIR_S3_SECRET_ACCESS_KEY: ${STAIR_S3_SECRET_ACCESS_KEY:-}
+      # The same keys for the change log, which reads only these names. Without them it cannot
+      # store a large write, and Lake rows stay waiting.
+      AWS_ACCESS_KEY_ID: ${STAIR_S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${STAIR_S3_SECRET_ACCESS_KEY:-}
+      STAIR_LAKEKEEPER_PG_URL: ${STAIR_LAKEKEEPER_PG_URL:-}
+      # Setting this to true accepts Lakekeeper's terms of use (read them first); empty waits.
+      STAIR_LAKEKEEPER_ACCEPT_TERMS: ${STAIR_LAKEKEEPER_ACCEPT_TERMS:-}
+    ports:
+      - "127.0.0.1:${STAIR_PORT:-8080}:8080"
+    volumes:
+      - stair-data:/var/lib/stair
+      - stair-secrets:/run/stair-secrets:ro
+    depends_on:
+      secrets-init: {condition: service_completed_successfully}
+      close-databases: {condition: service_completed_successfully}
+      seaweedfs-bucket: {condition: service_completed_successfully, required: false}
+
+  # Profile `lake`: S3-compatible storage with the STS role Lakekeeper assumes (A1-G5).
+  seaweedfs:
+    profiles: [lake]
+    image: chrislusf/seaweedfs:4.58@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168
+    restart: unless-stopped
+    # The mounted file holds no keys. Each start fills in the ones of .env, and a new key that
+    # signs the STS tokens. The same file is the S3 identities and the STS roles.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        sed -e "s|PLACEHOLDER-set-by-STAIR_S3_ACCESS_KEY_ID|$$AWS_ACCESS_KEY_ID|" \
+          -e "s|PLACEHOLDER-set-by-STAIR_S3_SECRET_ACCESS_KEY|$$AWS_SECRET_ACCESS_KEY|" \
+          -e "s|PLACEHOLDER-made-at-each-start|$$(head -c 32 /dev/urandom | base64)|" \
+          /etc/seaweedfs/iam.json > /tmp/iam.json
+        # Set, they would make an identity of their own, which may not assume the role.
+        unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+        # With the default of 8 volumes the server runs out of them, and large writes fail.
+        exec /entrypoint.sh server -dir=/data -volume.max=100 -s3 -s3.config=/tmp/iam.json -s3.iam.config=/tmp/iam.json
+    environment:
+      AWS_ACCESS_KEY_ID: ${STAIR_S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${STAIR_S3_SECRET_ACCESS_KEY:-}
+    volumes:
+      - ./seaweedfs/iam.json:/etc/seaweedfs/iam.json:ro
+      - seaweedfs-data:/data
+    healthcheck:
+      # The S3 port opens some seconds after the master answers.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status && nc -z 127.0.0.1 8333 || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  seaweedfs-bucket:
+    profiles: [lake]
+    image: chrislusf/seaweedfs:4.58@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - echo "s3.bucket.create -name stair" | weed shell -master=seaweedfs:9333
+    depends_on:
+      seaweedfs: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  stair-data:
+  stair-secrets:
+  seaweedfs-data:

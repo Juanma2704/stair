@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Apache-2.0
+syntax = "proto3";
+
+package stair.catalog;
+
+import "common.proto";
+
+// Thin, opaque desired-state shells (PHASE1_P1.1_WIRE_STAIR_CONTROL.md §3).
+// Typed payloads land with stair-catalog; this crate never looks inside
+// `snapshot` / `delta`.
+message PipelineRef {
+  uint64 pipeline_id = 1;
+  string org_id      = 2;
+  uint64 revision    = 3;
+}
+
+message CatalogEvent {
+  oneof event {
+    bytes snapshot = 1; // always the first item on a Subscribe stream
+    bytes delta    = 2;
+  }
+}

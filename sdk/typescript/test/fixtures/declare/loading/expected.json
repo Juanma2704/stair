@@ -1,0 +1,47 @@
+{
+  "tables": {
+    "orders": {
+      "kind": "operational",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "customer",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "functions": [
+    {
+      "name": "order_by_id",
+      "params": [
+        {
+          "name": "wanted",
+          "type": "bigint"
+        }
+      ],
+      "returns": "setof orders",
+      "volatility": "stable",
+      "sql": "select * from \"orders\" where \"id\" = wanted"
+    },
+    {
+      "name": "orders_of",
+      "params": [
+        {
+          "name": "who",
+          "type": "text"
+        }
+      ],
+      "returns": "setof orders",
+      "volatility": "stable",
+      "sql": "select * from \"orders\" where \"customer\" = who"
+    }
+  ]
+}

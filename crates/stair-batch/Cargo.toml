@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-batch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Batch run identity, $run and $group environment, schedule grid, compile front, and DataFusion session"
+
+[lib]
+bench = false
+
+[features]
+default = []
+iceberg = ["dep:iceberg", "dep:bytes", "dep:typetag"]
+
+[dependencies]
+arrow = { workspace = true }
+async-trait = { workspace = true }
+chrono = { workspace = true }
+stair-metrics = { workspace = true }
+stair-rt = { workspace = true }
+prometheus-client = { workspace = true }
+stair-stream = { workspace = true }
+datafusion = { workspace = true }
+futures = { workspace = true }
+iceberg = { workspace = true, optional = true }
+# LR7: the footer cache wraps a table's file IO in a storage the fork names by typetag.
+bytes = { workspace = true, optional = true }
+typetag = { workspace = true, optional = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["sync", "rt", "time"] }
+uuid = { workspace = true }
+
+[dev-dependencies]
+bytes = { workspace = true }
+# `tests/live_front_list.rs` (P13.13): the Lake front's list beside a real Postgres. Test only;
+# the crate's default build links none of them. The first turns `iceberg` on for the tests.
+stair-batch = { path = ".", features = ["iceberg"] }
+stair-table = { workspace = true }
+tokio-postgres = { workspace = true }
+serde_json = { workspace = true }
+typetag = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "test-util"] }
+
+# See benches/README.md and benches/tpch/run.sh.
+[[bench]]
+name = "tpch_datafusion"
+harness = false

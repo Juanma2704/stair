@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "stair-sdk"
+dynamic = ["version"]
+description = "Python client for the Stair Table API"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["httpx"]
+
+[project.optional-dependencies]
+arrow = ["pyarrow"]
+pandas = ["pandas", "pyarrow"]
+polars = ["polars", "pyarrow"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "stair_sdk._core"
+# Bytecode left by local test runs is not part of the wheel.
+exclude = ["python/stair_sdk/__pycache__/**"]

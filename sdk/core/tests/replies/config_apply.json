@@ -1,0 +1,499 @@
+[
+  {
+    "name": "apply_200_gives_the_etag",
+    "config": {
+      "op": "apply",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "ETag",
+              "\"sha256:bb\""
+            ]
+          ],
+          "body": {
+            "revision": "sha256:bb",
+            "outcomes": []
+          }
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "config": {
+        "body": {
+          "revision": "sha256:bb",
+          "outcomes": []
+        },
+        "etag": "sha256:bb"
+      }
+    }
+  },
+  {
+    "name": "apply_412_is_a_conflict_with_the_revision_in_details",
+    "config": {
+      "op": "apply",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 412,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "ETag",
+              "\"sha256:cc\""
+            ]
+          ],
+          "body": {
+            "code": "revision_stale",
+            "message": "stale",
+            "details": "sha256:cc",
+            "hint": "h",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "revision_stale",
+        "status": 412,
+        "details": "sha256:cc"
+      }
+    }
+  },
+  {
+    "name": "apply_409_apply_partial_is_retryable_and_not_resent",
+    "config": {
+      "op": "apply",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "apply_partial",
+            "message": "partly",
+            "details": null,
+            "hint": "h",
+            "retryable": "with_care",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "apply_partial",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "apply_409_apply_blocked_is_a_conflict",
+    "config": {
+      "op": "apply",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "apply_blocked",
+            "message": "blocked",
+            "details": null,
+            "hint": "h",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "apply_blocked",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "apply_403_deploy_refused_is_permission_denied",
+    "config": {
+      "op": "apply",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 403,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "deploy_refused",
+            "message": "deploy refused: document `sinks`: a deploy key cannot change `sinks`; an org admin applies this change",
+            "details": null,
+            "hint": "h",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "PermissionDenied",
+        "code": "deploy_refused",
+        "status": 403
+      }
+    }
+  },
+  {
+    "name": "apply_is_not_resent_after_a_lost_reply",
+    "config": {
+      "op": "apply",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "apply_is_not_resent_after_a_503_yes",
+    "config": {
+      "op": "apply",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "backpressure",
+            "message": "busy",
+            "details": null,
+            "hint": "h",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "backpressure",
+        "status": 503
+      }
+    }
+  },
+  {
+    "name": "apply_is_resent_after_not_sent",
+    "config": {
+      "op": "apply",
+      "document": {
+        "tables": {
+          "orders": {
+            "kind": "lake"
+          }
+        }
+      },
+      "if_match": "sha256:aa"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 0,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "fault": "not_sent"
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json",
+            "If-Match": "\"sha256:aa\""
+          },
+          "delay_ms": 200,
+          "body": {
+            "tables": {
+              "orders": {
+                "kind": "lake"
+              }
+            }
+          }
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "ETag",
+              "\"sha256:bb\""
+            ]
+          ],
+          "body": {
+            "revision": "sha256:bb",
+            "outcomes": []
+          }
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "config": {
+        "body": {
+          "revision": "sha256:bb",
+          "outcomes": []
+        },
+        "etag": "sha256:bb"
+      }
+    }
+  }
+]

@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-worker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stair worker process: runs ingest, sink and query tasks assigned by the controller"
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+bench = false
+
+[dependencies]
+stair-rt = { workspace = true, features = ["dial9"] }
+stair-control = { workspace = true }
+stair-bridge = { workspace = true, features = ["client", "postgres", "iceberg", "pglog"] }
+stair-consumer = { workspace = true }
+stair-stream = { workspace = true, features = ["sql-types"] }
+stair-sink = { workspace = true }
+stair-log = { workspace = true }
+stair-metrics = { workspace = true }
+prometheus-client = { workspace = true }
+stair-codec = { workspace = true }
+stair-batch = { workspace = true, features = ["iceberg"] }
+stair-flight = { workspace = true }
+stair-org = { workspace = true }
+stair-runlog = { workspace = true }
+stair-table = { workspace = true }
+stair-usage = { workspace = true }
+iceberg = { workspace = true }
+iceberg-compaction-core = { workspace = true }
+datafusion = { workspace = true }
+tokio = { workspace = true, features = ["net"] }
+arrow = { workspace = true }
+tokio-stream = { workspace = true, features = ["net"] }
+tokio-util = { workspace = true }
+tonic = { workspace = true }
+tonic-health = { workspace = true }
+prost-types = { workspace = true }
+futures = { workspace = true, features = ["std"] }
+thiserror = { workspace = true }
+async-trait = { workspace = true }
+bytes = { workspace = true }
+tracing = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "test-util"] }
+tokio-postgres = { workspace = true }
+stair-control = { workspace = true, features = ["test-util"] }
+stair-worker = { path = ".", features = ["test-util"] }
+stair-bridge = { workspace = true, features = ["client", "postgres", "test-util", "iceberg", "pglog"] }
+stair-catalog = { workspace = true }
+stair-consumer = { workspace = true, features = ["test-util"] }
+criterion = { workspace = true }
+arrow-flight = { workspace = true }
+axum = { workspace = true }
+stair-table-api = { path = "../stair-table-api" }
+reqwest = { workspace = true }
+opendal = { workspace = true }
+typetag = "0.2"
+
+[[test]]
+name = "live_parse"
+required-features = ["kafka"]
+
+[[test]]
+name = "live_cdc"
+required-features = ["cdc"]
+
+[features]
+default = ["cdc"]
+cdc = ["stair-bridge/cdc"]
+# Kafka log backend; needs cmake for librdkafka (P13.7 D13).
+kafka = ["stair-bridge/kafka"]
+test-util = ["stair-bridge/test-util", "stair-consumer/test-util"]
+bench = ["test-util"]
+
+[[bench]]
+name = "sink_parse"
+harness = false
+required-features = ["bench"]

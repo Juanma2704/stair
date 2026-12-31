@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: Apache-2.0
+# The local server that `stair dev` runs (P19.5 D2). `local.ts` gives the project name, the image
+# and the Postgres password. It serves one app on this machine: no CDC, no restart.
+# Profile `lake` (`stair dev --lake`) adds storage for analytical tables.
+services:
+  # Makes the server's own keys where they are missing, for the image's user.
+  secrets-init:
+    image: ${STAIR_IMAGE:?}
+    user: "0:0"
+    entrypoint: [sh, -c]
+    command:
+      - |
+        set -eu
+        umask 077
+        cd /run/stair-secrets
+        [ -s credential-key ] || head -c 32 /dev/urandom | base64 | tr -d '\n' > credential-key
+        for name in control-token-worker control-token-table-api; do
+          [ -s "$$name" ] || head -c 32 /dev/urandom | od -An -v -tx1 | tr -d ' \n' > "$$name"
+        done
+        [ -s postgres-password ] || printf %s "$$POSTGRES_PASSWORD" > postgres-password
+        chown -R 10001:10001 .
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - secrets:/run/stair-secrets
+    # The image declares a volume here, and without this each run would leave an unnamed one behind.
+    tmpfs: [/var/lib/stair]
+
+  postgres:
+    # The quick start's image.
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    command: [postgres, -c, max_connections=400]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the first start answers on its socket before the database is ready.
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U postgres -d postgres]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  stair:
+    image: ${STAIR_IMAGE:?}
+    command: [stair-server, all]
+    environment:
+      STAIR_SECRETS_DIR: /run/stair-secrets
+      STAIR_CATALOG_URL: postgres://postgres@postgres:5432/postgres?sslmode=disable
+      STAIR_CATALOG_PASSWORD_NAME: postgres-password
+      STAIR_ORG_PG_HOST: postgres
+      STAIR_ORG_PG_USER: postgres
+      STAIR_ORG_PG_PASSWORD_SECRET: postgres-password
+      # Postgres is on the Compose network and speaks no TLS.
+      STAIR_ORG_PG_SSLMODE: disabled
+      STAIR_TABLE_API_ORG_URL: http://127.0.0.1:6601
+      STAIR_LAKE: ${STAIR_DEV_LAKE:-off}
+      # Read only when the lake is on. The keys are this server's own, and the storage has no port.
+      STAIR_S3_BUCKET: stair
+      STAIR_S3_ENDPOINT: http://seaweedfs:8333
+      STAIR_S3_ACCESS_KEY_ID: stair
+      STAIR_S3_SECRET_ACCESS_KEY: ${POSTGRES_PASSWORD:?}
+      STAIR_LAKEKEEPER_ACCEPT_TERMS: ${STAIR_LAKEKEEPER_ACCEPT_TERMS:-}
+      STAIR_LAKEKEEPER_PG_URL: postgres://postgres:${POSTGRES_PASSWORD:?}@postgres:5432/lakekeeper?sslmode=disable
+      # Sign-in is on, and no identity provider exists at these addresses: no person's token is accepted.
+      STAIR_AUTHN_ISSUER: https://stair.invalid/
+      STAIR_AUTHN_AUDIENCE: stair-local
+      STAIR_AUTHN_JWKS_URL: https://stair.invalid/jwks.json
+      STAIR_SUPERADMINS: service:bootstrap
+    ports:
+      # Docker picks a free port.
+      - "127.0.0.1::8080"
+    volumes:
+      - data:/var/lib/stair
+      - secrets:/run/stair-secrets:ro
+    depends_on:
+      secrets-init: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+      seaweedfs-bucket: {condition: service_completed_successfully, required: false}
+
+  # The quick start's storage, with the same roles file.
+  seaweedfs:
+    profiles: [lake]
+    image: chrislusf/seaweedfs:4.00@sha256:dcbccdc9f33689d43ca3d1fb73d2baa319f8307c59d7923191b993ddc85ba6f8
+    command: [server, -dir=/data, -s3, -s3.config=/etc/seaweedfs/iam.json]
+    environment:
+      AWS_ACCESS_KEY_ID: stair
+      AWS_SECRET_ACCESS_KEY: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - ./seaweedfs-iam.json:/etc/seaweedfs/iam.json:ro
+      - lake:/data
+    healthcheck:
+      test: [CMD-SHELL, wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  seaweedfs-bucket:
+    profiles: [lake]
+    image: chrislusf/seaweedfs:4.00@sha256:dcbccdc9f33689d43ca3d1fb73d2baa319f8307c59d7923191b993ddc85ba6f8
+    entrypoint: [/bin/sh, -c]
+    command: ["echo 's3.bucket.create -name stair' | weed shell -master=seaweedfs:9333"]
+    depends_on:
+      seaweedfs: {condition: service_healthy}
+
+volumes:
+  secrets:
+  pgdata:
+  data:
+  lake:

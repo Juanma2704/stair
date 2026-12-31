@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-sink"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Write-path planner: WritePlan, schema classify, routing, flush buffer (P2.6)"
+
+[lib]
+bench = false
+
+[dependencies]
+chrono = { workspace = true }
+stair-bridge = { workspace = true }
+stair-codec = { workspace = true }
+stair-log = { workspace = true }
+stair-stream = { workspace = true, features = ["crypto"] }
+futures = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+bytes = { workspace = true }
+stair-bridge = { workspace = true, features = ["test-util"] }
+criterion = { workspace = true }
+serde_json = { workspace = true }
+
+[[bench]]
+name = "plan"
+harness = false

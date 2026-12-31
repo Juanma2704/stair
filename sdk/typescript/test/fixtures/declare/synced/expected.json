@@ -1,0 +1,174 @@
+{
+  "tables": {
+    "churned": {
+      "kind": "operational",
+      "from": "churn_view",
+      "key": [
+        "customer_id"
+      ],
+      "columns": []
+    },
+    "customer_score": {
+      "kind": "operational",
+      "from": "score_view",
+      "key": [
+        "customer_id"
+      ],
+      "columns": [
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "owner",
+          "type": "text"
+        }
+      ],
+      "moveEdits": {
+        "grade": "risk",
+        "tier": "risk"
+      },
+      "indexes": [
+        {
+          "columns": [
+            "owner"
+          ]
+        },
+        {
+          "columns": [
+            "events_90d"
+          ]
+        },
+        {
+          "columns": [
+            "risk",
+            "owner"
+          ],
+          "where": {
+            "risk": "high"
+          }
+        }
+      ],
+      "dataset": "sales"
+    },
+    "events": {
+      "kind": "lake",
+      "write": "append_only",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    "mail": {
+      "kind": "operational",
+      "key": [
+        "key"
+      ],
+      "columns": [
+        {
+          "name": "key",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "from",
+          "type": "text"
+        },
+        {
+          "name": "columns",
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "functions": [
+    {
+      "name": "score_of",
+      "params": [
+        {
+          "name": "customer",
+          "type": "bigint"
+        }
+      ],
+      "returns": "setof customer_score",
+      "volatility": "stable",
+      "sql": "select * from \"customer_score\" where \"customer_id\" = customer"
+    },
+    {
+      "name": "set_risk",
+      "params": [
+        {
+          "name": "customer",
+          "type": "bigint"
+        },
+        {
+          "name": "level",
+          "type": "text"
+        },
+        {
+          "name": "why",
+          "type": "text"
+        }
+      ],
+      "returns": "void",
+      "volatility": "volatile",
+      "sql": "update \"customer_score\" set \"risk\" = level, \"note\" = why where \"customer_id\" = customer"
+    }
+  ],
+  "materialized_views": [
+    {
+      "name": "churn_view",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "risk",
+          "type": "text"
+        }
+      ],
+      "query": "select \"customer_id\", \"risk\" from \"score_view\" where \"events_90d\" = 0"
+    },
+    {
+      "name": "score_view",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "events_90d",
+          "type": "bigint"
+        },
+        {
+          "name": "risk",
+          "type": "text"
+        }
+      ],
+      "query": "select \"customer_id\", cast(count(*) as bigint) as \"events_90d\", cast(case when count(*) > 9 then 'high' else 'low' end as text) as \"risk\" from \"events\" group by \"customer_id\""
+    }
+  ],
+  "pipelines": [
+    {
+      "name": "scores",
+      "views": [
+        "churn_view",
+        "score_view"
+      ],
+      "refresh": {
+        "every": "1h"
+      }
+    }
+  ]
+}

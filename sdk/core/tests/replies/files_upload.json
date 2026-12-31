@@ -1,0 +1,1675 @@
+[
+  {
+    "name": "issue_put_register_done",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "ETag",
+              "\"e1\""
+            ]
+          ],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "uploaded": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+    }
+  },
+  {
+    "name": "with_facts_listing_files",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "files"
+      ],
+      "limits": {
+        "max_rows": 1000,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "uploaded": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+    }
+  },
+  {
+    "name": "store_503_fails_retryable_without_register",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 503,
+          "headers": [
+            [
+              "Content-Type",
+              "application/xml"
+            ]
+          ],
+          "body_text": "<Error><Code>X</Code></Error>"
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "unexpected_reply",
+        "status": 503,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "store_403_fails_other_without_register",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 403,
+          "headers": [
+            [
+              "Content-Type",
+              "application/xml"
+            ]
+          ],
+          "body_text": "<Error><Code>X</Code></Error>"
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 403,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "store_412_fails_other_without_register",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 412,
+          "headers": [
+            [
+              "Content-Type",
+              "application/xml"
+            ]
+          ],
+          "body_text": "<Error><Code>X</Code></Error>"
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 412,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "store_error_body_is_not_read_as_a_server_error",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 500,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "unavailable",
+            "message": "The service is temporarily unavailable.",
+            "details": null,
+            "hint": "Retry after the delay.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Retryable",
+        "code": "unexpected_reply",
+        "status": 500,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "store_redirect_fails_other",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 307,
+          "headers": [
+            [
+              "Location",
+              "https://elsewhere.test/"
+            ]
+          ],
+          "body_text": ""
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 307,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "lost_put_reply_is_not_resent",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "put_not_sent_is_resent_with_the_payload",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "fault": "not_sent"
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "uploaded": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+    }
+  },
+  {
+    "name": "issue_refused_sends_nothing_more",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 413,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "file_too_large",
+            "message": "The file is larger than this instance accepts.",
+            "details": "max 1024 bytes",
+            "hint": "Declare a smaller size.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "InvalidRequest",
+        "code": "file_too_large",
+        "status": 413,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "issue_pending_cap_resends_on_yes",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 429,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "pending_uploads_full",
+            "message": "This org has too many uploads waiting to be registered.",
+            "details": "cap 3",
+            "hint": "Register or let pending uploads expire, then retry.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "uploaded": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+    }
+  },
+  {
+    "name": "lost_issue_reply_is_not_resent",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "issue_200_is_not_accepted",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f"
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 200,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "issue_201_unreadable",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f"
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 201,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "issue_201_unknown_method",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "COPY",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 201,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "register_rejected_fails_conflict",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "upload_rejected",
+            "message": "The object is missing or its size differs from the declared size.",
+            "details": null,
+            "hint": "Issue a new upload.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "upload_rejected",
+        "status": 409,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "register_write_conflict_resends_on_yes",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "write_conflict",
+            "message": "Another write to this path won the race.",
+            "details": null,
+            "hint": "Register again.",
+            "retryable": "yes",
+            "retry_after_ms": null
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 200
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "uploaded": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":false,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+    }
+  },
+  {
+    "name": "lost_register_reply_is_not_resent",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  },
+  {
+    "name": "register_200_unreadable",
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "path": "reports/q3 final.pdf",
+            "size": 2048,
+            "content_type": "application/pdf",
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "upload_id": "0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f",
+            "url": {
+              "method": "PUT",
+              "url": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+              "headers": {
+                "content-length": "2048",
+                "content-type": "application/pdf",
+                "if-none-match": "*"
+              },
+              "expires_at": "2026-12-16T10:15:00Z"
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "https://store.test/stair-local/acme/0b6f3c1e?X-Amz-Signature=abc123",
+          "headers": {
+            "content-length": "2048",
+            "content-type": "application/pdf",
+            "if-none-match": "*"
+          },
+          "exact_headers": true,
+          "payload": true,
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs/acme/files/uploads/0b6f3c1e-5d1a-4c2b-9f0e-7a8b9c0d1e2f/register",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "not json"
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Other",
+        "code": "unexpected_reply",
+        "status": 200,
+        "outcome_unknown": false
+      }
+    }
+  }
+]

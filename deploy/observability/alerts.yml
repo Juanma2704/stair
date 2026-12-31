@@ -1,0 +1,205 @@
+# SPDX-License-Identifier: Apache-2.0
+# Prometheus alerting rules for stair (P13.9 ticket 11).
+#
+# Thresholds are starting points for one small deployment, not tuned values: change them in
+# one place here once the P13.8 benchmark runs show what normal looks like. Every rule reads
+# a series that stair always exports (failure series are primed with a zero at boot), so a
+# rule never goes silent because a family has not seen its first event.
+#
+# Severity: page = someone acts now; ticket = look within a working day.
+groups:
+  - name: stair-requests
+    rules:
+      - alert: StairTargetDown
+        expr: up{job=~"stair.*"} == 0
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "{{ $labels.job }} on {{ $labels.instance }} is not answering scrapes"
+      - alert: StairHttpServerErrors
+        expr: |
+          sum by (job) (rate(stair_http_requests_total{code=~"5.."}[5m]))
+            / sum by (job) (rate(stair_http_requests_total[5m])) > 0.05
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "More than 5% of Table API requests fail with a server error"
+      - alert: StairHttpLatencyHigh
+        expr: |
+          histogram_quantile(0.99,
+            sum by (le, route) (rate(stair_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p99 latency of {{ $labels.route }} is above 1 s"
+      - alert: StairTableUnavailable
+        expr: sum by (op) (rate(stair_table_requests_total{outcome="unavailable"}[5m])) > 0
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Table {{ $labels.op }}s are failing because a dependency is unavailable"
+      - alert: StairAuthenticationRefusals
+        expr: sum (rate(stair_http_auth_refusals_total{reason="unauthenticated"}[5m])) > 1
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than one unauthenticated request per second (broken client or guessing)"
+      - alert: StairAuthorizationErrors
+        expr: sum by (check) (rate(stair_authz_checks_total{decision="error"}[5m])) > 0
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Authorization check {{ $labels.check }} cannot answer (requests are refused)"
+      - alert: StairFlightErrors
+        expr: |
+          sum (rate(stair_flight_requests_total{code!~"ok|cancelled|invalid_argument|not_found|unauthenticated|permission_denied"}[5m]))
+            / sum (rate(stair_flight_requests_total[5m])) > 0.05
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 5% of Flight SQL calls fail on the server side"
+      - alert: StairMcpToolErrors
+        expr: |
+          sum (rate(stair_mcp_tool_calls_total{outcome="error"}[15m]))
+            / sum (rate(stair_mcp_tool_calls_total[15m])) > 0.2
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 20% of MCP tool calls end in an error"
+
+  - name: stair-lake
+    rules:
+      - alert: StairLakeFreshnessHigh
+        expr: |
+          1 - sum(rate(stair_lake_batch_age_seconds_bucket{le="120.0"}[10m]))
+            / sum(rate(stair_lake_batch_age_seconds_count[10m])) > 0.01
+        for: 15m
+        labels: {severity: page}
+        annotations:
+          summary: "More than 1% of Lake batches took over 120 s"
+      - alert: StairLakeCommitsFailing
+        expr: |
+          sum (rate(stair_lake_commits_total{outcome=~"retryable|permanent"}[10m]))
+            / sum (rate(stair_lake_commits_total[10m])) > 0.1
+        for: 15m
+        labels: {severity: page}
+        annotations:
+          summary: "More than 10% of Lake batch commits fail"
+      - alert: StairLakeCommitsFenced
+        expr: sum (increase(stair_lake_commits_total{outcome="fenced"}[15m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "A worker lost ownership of a Lake table and stopped writing to it"
+      - alert: StairCompactionBehind
+        expr: sum (increase(stair_compaction_behind_total[1h])) > 0
+        for: 1h
+        labels: {severity: ticket}
+        annotations:
+          summary: "Compaction has been behind its debt for an hour"
+      - alert: StairCompactionRoundsFailing
+        expr: sum (increase(stair_compaction_rounds_total{outcome="failed"}[1h])) > 3
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than three compaction rounds failed in the last hour"
+
+  - name: stair-cdc
+    rules:
+      - alert: StairCdcLagHigh
+        expr: |
+          histogram_quantile(0.99, sum by (le) (rate(stair_cdc_lag_seconds_bucket[5m]))) > 30
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "Source transactions are acknowledged more than 30 s after they committed (p99)"
+      - alert: StairCdcWalAtRisk
+        expr: sum (increase(stair_cdc_wal_at_risk_total[15m])) > 0
+        labels: {severity: page}
+        annotations:
+          summary: "A replication slot is holding enough WAL to put the source database at risk"
+
+  - name: stair-dependencies
+    rules:
+      - alert: StairPostgresConnectErrors
+        expr: sum by (job) (rate(stair_postgres_connects_total{outcome="error"}[5m])) > 0
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "{{ $labels.job }} cannot connect to Postgres"
+      - alert: StairPglogGroupCommitFailures
+        expr: sum (rate(stair_pglog_group_commits_total{outcome!="committed"}[5m])) > 0
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Change log group commits are failing; writes are being refused"
+      - alert: StairObjectStoreErrors
+        expr: |
+          sum (rate(stair_object_store_requests_total{outcome="error"}[5m]))
+            / sum (rate(stair_object_store_requests_total[5m])) > 0.05
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "More than 5% of object store requests fail"
+      - alert: StairIcebergCatalogErrors
+        expr: sum by (call) (rate(stair_iceberg_catalog_calls_total{outcome="error"}[5m])) > 0
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "Iceberg catalog call {{ $labels.call }} keeps failing"
+
+  - name: stair-controller
+    rules:
+      - alert: StairControllerReconcileSlow
+        expr: |
+          histogram_quantile(0.99,
+            sum by (le) (rate(stair_controller_reconcile_duration_seconds_bucket[10m]))) > 10
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Controller reconcile passes take more than 10 s (p99)"
+      - alert: StairControllerNoWorkers
+        expr: stair_controller_workers == 0
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "The controller sees no live worker"
+      - alert: StairOrgProvisioningFailing
+        expr: sum (increase(stair_controller_org_provisions_total{outcome="error"}[30m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "Creating or updating an organization failed in the last 30 minutes"
+
+  - name: stair-usage
+    rules:
+      - alert: StairUsageEventsDropped
+        expr: sum by (unit) (increase(stair_usage_dropped_events_total[15m])) > 0
+        labels: {severity: page}
+        annotations:
+          summary: "Usage events ({{ $labels.unit }}) were lost after an hour unsent; they are not billed"
+      - alert: StairUsageEventsRefused
+        expr: sum by (unit, reason) (increase(stair_usage_refused_events_total[15m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "The controller refused usage events ({{ $labels.unit }}, {{ $labels.reason }})"
+      - alert: StairUsageIngestLagHigh
+        expr: |
+          1 - sum(rate(stair_usage_ingest_lag_seconds_bucket{le="600.0"}[30m]))
+            / sum(rate(stair_usage_ingest_lag_seconds_count[30m])) > 0.01
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 1% of usage events reach the controller over 10 minutes late"
+
+  - name: stair-process
+    rules:
+      - alert: StairFileDescriptorsNearLimit
+        expr: stair_process_open_fds / stair_process_max_fds > 0.85
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "{{ $labels.job }} uses more than 85% of its file descriptor limit"
+      - alert: StairRuntimeBacklog
+        expr: stair_tokio_global_queue_depth > 1000
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "{{ $labels.job }} has more than 1000 tasks waiting for a runtime thread"

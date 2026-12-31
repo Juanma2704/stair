@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Example Prometheus scrape configuration for one host running stair (P13.9 ticket 11).
+#
+# Each process serves GET /metrics on its own listener, on loopback by default:
+#   stair-table-api 127.0.0.1:9461, stair-controller 127.0.0.1:9462,
+#   stair-worker 127.0.0.1:9463, stair-mcp-http 127.0.0.1:9464.
+# Set STAIR_METRICS_LISTEN=host:port to move a listener, or `off` to turn it off. A listener
+# off loopback needs STAIR_METRICS_TOKEN_NAME, the name of a secret holding a bearer token of
+# at least 32 bytes; Prometheus then sends it from a file it alone can read.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  # Prometheus on the same host: loopback, no token.
+  - job_name: stair-table-api
+    static_configs: [{targets: ["127.0.0.1:9461"]}]
+  - job_name: stair-controller
+    static_configs: [{targets: ["127.0.0.1:9462"]}]
+  - job_name: stair-worker
+    static_configs: [{targets: ["127.0.0.1:9463"]}]
+  - job_name: stair-mcp
+    static_configs: [{targets: ["127.0.0.1:9464"]}]
+
+  # Prometheus on another host: the processes listen on a private address with a token.
+  # - job_name: stair-worker-remote
+  #   authorization:
+  #     type: Bearer
+  #     credentials_file: /etc/prometheus/stair-metrics-token
+  #   static_configs: [{targets: ["10.0.1.12:9463"]}]

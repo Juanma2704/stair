@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: Apache-2.0
+syntax = "proto3";
+
+package stair.worker;
+
+import "common.proto";
+
+// Served by every stair-worker. The entire control surface for one worker;
+// the controller dials it (PHASE1_P1.1_WIRE_STAIR_CONTROL.md §3).
+service StairWorker {
+  rpc ControlStream(stream WorkerControlRequest) returns (stream WorkerControlResponse);
+}
+
+// controller -> worker
+message WorkerControlRequest {
+  reserved 5, 6, 7, 8;
+  reserved "quiesce", "resume", "Quiesce", "Resume", "offset_commit_ack";
+
+  oneof request {
+    Init             init              = 1; // MUST be the first message
+    AssignTasks      assign_tasks      = 2;
+    DropScope        drop_scope        = 3;
+    ResetScope       reset_scope       = 4;
+  }
+}
+
+// worker -> controller
+message WorkerControlResponse {
+  reserved 7, 9;
+  reserved "quiesce_ack", "QuiesceAck", "offset_commit";
+
+  oneof response {
+    InitAck       init_ack        = 1; // MUST be the first response
+    AssignmentAck assignment_ack  = 2;
+    ScopeFailure  scope_failure   = 3;
+    ScopeResetAck scope_reset_ack = 4;
+    TaskProgress  progress        = 5;
+    Shutdown      shutdown        = 6;
+    TaskStopped   task_stopped    = 8;
+  }
+}
+
+message Init {
+  string term_id      = 1; // UUID string; equality fencing (LOCKED option A)
+  uint32 worker_id    = 2;
+  uint64 config_epoch = 3; // carried + stored; NOT enforced in P1.1
+  uint64 term_seq     = 4; // the leader's fence epoch (P13.11 D6); 0 is an older controller
+}
+message InitAck {}
+
+message AssignTasks {
+  uint64 assignment_version    = 1;
+  uint32 scope_id              = 2; // controller-minted dense handle
+  repeated TaskSpecGroup specs = 3;
+  repeated uint64 task_ids_to_ack = 4;
+  optional TaskIdSet desired_set  = 5;
+}
+message TaskIdSet {
+  repeated uint64 task_ids = 1;
+}
+message DropScope {
+  uint32 scope_id = 1;
+}
+message ResetScope {
+  uint32 scope_id = 1;
+}
+
+message TaskSpecGroup {
+  uint64 spec_id                = 1;
+  bytes  spec_blob               = 2; // opaque; typed specs get a NEW field number
+  repeated TaskInstance instances = 3;
+}
+message TaskInstance {
+  uint64 task_id             = 1;
+  uint32 instance_idx        = 2;
+  repeated uint32 partitions = 3; // required for Kafka-reading kinds; empty for Provision
+  string org_id              = 4;
+  bytes  config_blob          = 5; // opaque; self-contained payload
+  reserved 6, 7; // 6 was start_state; 7 reserved for future repeated TopicPartition (K-8 / L10)
+  reserved "start_state";
+}
+
+message AssignmentAck {
+  uint64 assignment_version = 1;
+  uint32 scope_id           = 2;
+  repeated uint64 task_ids  = 3;
+}
+message ScopeFailure {
+  uint32 scope_id          = 1;
+  optional uint64 task_id  = 2;
+  string error             = 3; // host strings (panic, cancel timeout, decode);
+                                // for DDL, copy of redacted_message
+  int32  score             = 4; // RW ScoredError.score; aggregation is controller-side
+  string object_name       = 5; // empty for host-originated failures
+  string sqlstate          = 6; // empty when the driver gave none
+  string redacted_message  = 7;
+  RetryHint retry_hint     = 8;
+  reserved 9, 10;
+  reserved "fenced", "fenced_epochs";
+}
+enum RetryHint {
+  RETRY_HINT_UNSPECIFIED = 0; // treat as PERMANENT
+  RETRYABLE = 1;
+  PERMANENT = 2;
+}
+message ScopeResetAck {
+  uint32 scope_id           = 1;
+  optional string root_error = 2; // mirrors RW ResetPartialGraphResponse.root_err
+}
+message TaskProgress {
+  uint64 task_id = 1;
+  uint32 scope_id = 2;
+  oneof progress {
+    Completed completed = 3; // Ready keys off Completed or Serving, never ack
+    bytes     metrics   = 4; // droppable telemetry
+    Step      step      = 5; // lossless; does not flip phase
+    Deferred  deferred  = 6; // lossless; stay Provisioning
+    Serving serving = 7; // lossless; long-running task is up; Ready
+  }
+}
+message Completed {}
+message Serving {}
+message Step {
+  string      object  = 1; // already-sanitised ObjectName
+  StepOutcome outcome = 2;
+}
+enum StepOutcome {
+  STEP_OUTCOME_UNSPECIFIED = 0;
+  CREATED = 1;
+  EXISTED = 2;
+  RECREATED = 3;
+}
+message Deferred {
+  repeated string missing = 1; // ObjectName of absent JoinMv deps
+}
+message Shutdown {} // empty marker; graceful exit, worker-initiated
+
+message TaskStopped {
+  uint64 task_id                   = 1;
+  uint32 scope_id                  = 2;
+  reserved 3;
+  reserved "final_offsets";
+}

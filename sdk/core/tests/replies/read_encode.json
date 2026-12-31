@@ -1,0 +1,725 @@
+[
+  {
+    "name": "every_part",
+    "read": {
+      "table": "people",
+      "select": "id,label:name",
+      "filters": [
+        [
+          "name",
+          "in",
+          [
+            "a,b",
+            "say \"hi\"",
+            "back\\slash"
+          ]
+        ],
+        [
+          "id",
+          "is",
+          null
+        ],
+        [
+          "name",
+          "eq",
+          "a&b=c d+e"
+        ],
+        [
+          "full name",
+          "gte",
+          5
+        ],
+        [
+          "name",
+          "ilike",
+          "*smith*"
+        ],
+        [
+          "id",
+          "in",
+          [
+            1,
+            2.5,
+            true
+          ]
+        ]
+      ],
+      "order": [
+        {
+          "column": "name",
+          "descending": true,
+          "nulls": "last"
+        },
+        {
+          "column": "id",
+          "nulls": "first"
+        },
+        {
+          "column": "full name"
+        }
+      ],
+      "limit": 10,
+      "offset": 20
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/people/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "1"
+            ]
+          ],
+          "body": {
+            "name": "people",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 1,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "full name",
+                "type": "text",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 500
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/people?select=id%2Clabel%3Aname&name=in.%28%22a%2Cb%22%2C%22say%20%5C%22hi%5C%22%22%2C%22back%5C%5Cslash%22%29&id=is.null&name=eq.a%26b%3Dc%20d%2Be&%22full%20name%22=gte.5&name=ilike.%2Asmith%2A&id=in.%281%2C2.5%2Ctrue%29&order=name.desc.nullslast%2Cid.nullsfirst%2C%22full%20name%22&limit=10&offset=20",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "1"
+            ]
+          ],
+          "body": [
+            {
+              "id": 1,
+              "label": "a,b"
+            }
+          ]
+        }
+      }
+    ],
+    "end": "done",
+    "page": {
+      "has_more": false,
+      "columns": [
+        [
+          "id",
+          "bigint"
+        ],
+        [
+          "label",
+          "varchar"
+        ]
+      ],
+      "schema_revision": 1
+    }
+  },
+  {
+    "name": "quoted_select",
+    "read": {
+      "table": "people",
+      "select": " \"full name\" , * "
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/people/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "1"
+            ]
+          ],
+          "body": {
+            "name": "people",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 1,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "full name",
+                "type": "text",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 500
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/people?select=%20%22full%20name%22%20%2C%20%2A%20",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "1"
+            ]
+          ],
+          "body": []
+        }
+      }
+    ],
+    "end": "done",
+    "page": {
+      "has_more": false,
+      "columns": [
+        [
+          "full name",
+          "text"
+        ],
+        [
+          "id",
+          "bigint"
+        ],
+        [
+          "name",
+          "varchar"
+        ],
+        [
+          "full name",
+          "text"
+        ]
+      ],
+      "schema_revision": 1
+    }
+  },
+  {
+    "name": "is_true_and_false",
+    "read": {
+      "table": "people",
+      "filters": [
+        [
+          "id",
+          "is",
+          true
+        ],
+        [
+          "name",
+          "is",
+          false
+        ]
+      ]
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/people/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "1"
+            ]
+          ],
+          "body": {
+            "name": "people",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 1,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "full name",
+                "type": "text",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 500
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/people?id=is.true&name=is.false",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "1"
+            ]
+          ],
+          "body": []
+        }
+      }
+    ],
+    "end": "done",
+    "page": {
+      "has_more": false,
+      "columns": [
+        [
+          "id",
+          "bigint"
+        ],
+        [
+          "name",
+          "varchar"
+        ],
+        [
+          "full name",
+          "text"
+        ]
+      ],
+      "schema_revision": 1
+    }
+  },
+  {
+    "name": "nothing_asked",
+    "read": {
+      "table": "people"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/people/describe",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "1"
+            ]
+          ],
+          "body": {
+            "name": "people",
+            "kind": "operational",
+            "write_mode": "upsert",
+            "schema_revision": 1,
+            "key": [
+              "id"
+            ],
+            "warnings": [],
+            "columns": [
+              {
+                "name": "id",
+                "type": "bigint",
+                "nullable": false,
+                "key": true,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is"
+                ]
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              },
+              {
+                "name": "full name",
+                "type": "text",
+                "nullable": true,
+                "key": false,
+                "operators": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "is",
+                  "ilike"
+                ]
+              }
+            ],
+            "operations": {
+              "read": {
+                "allowed": true,
+                "select": true,
+                "order": true,
+                "limit": true,
+                "offset": true,
+                "or": true
+              },
+              "insert": true,
+              "upsert": {
+                "allowed": true,
+                "on_conflict_required": false
+              },
+              "update": true,
+              "delete": true,
+              "representation": true,
+              "idempotency_key": true
+            },
+            "limits": {
+              "max_rows": 1000,
+              "max_body_rows": 1000,
+              "max_in_list": 500
+            }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/tables/people",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "1"
+            ]
+          ],
+          "body": []
+        }
+      }
+    ],
+    "end": "done",
+    "page": {
+      "has_more": false,
+      "columns": [
+        [
+          "id",
+          "bigint"
+        ],
+        [
+          "name",
+          "varchar"
+        ],
+        [
+          "full name",
+          "text"
+        ]
+      ],
+      "schema_revision": 1
+    }
+  }
+]

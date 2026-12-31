@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-catalog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stair catalog: the SQL store of organisations, tables, pipelines and credentials"
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+stair-control = { workspace = true }
+# Default features only: types + render, no tokio-postgres (P2.1 Q1-(b)).
+stair-bridge = { workspace = true }
+stair-usage = { workspace = true }
+async-trait = { workspace = true }
+thiserror = { workspace = true }
+prost = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+sqlx = { workspace = true, features = ["uuid"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+sha2 = { workspace = true }
+uuid = { workspace = true, features = ["v4", "serde"] }
+
+[dev-dependencies]
+stair-control = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }
+proptest = { workspace = true }

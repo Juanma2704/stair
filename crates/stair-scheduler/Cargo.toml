@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-scheduler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Pure placement renderer for the Stair control plane (P1.4)"
+
+[dependencies]
+# Pinned with `=` so a patch bump cannot silently reshuffle the cluster (H-1).
+# Default features include `random` → `rand`, which this crate forbids.
+twox-hash = { version = "=2.1.2", default-features = false, features = ["xxhash64"] }
+# Bit-reproducible ln for weighted rendezvous (H-7); not the platform libm.
+libm = "0.2"
+
+[dev-dependencies]
+proptest = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "render"
+harness = false

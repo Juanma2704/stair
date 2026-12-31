@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-sdk-python"
+version = "0.2.0-rc.1"
+edition = "2024"
+license = "Apache-2.0"
+description = "PyO3 bindings of the SDK core: stair_sdk._core (P19.1 D2)"
+publish = false
+
+[lib]
+name = "stair_sdk_python"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+stair-sdk-core = { path = "../core" }
+serde_json = "1"
+
+# Its own workspace and lock file, excluded from the root (PD1).
+[workspace]

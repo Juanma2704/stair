@@ -1,0 +1,180 @@
+[
+  {
+    "name": "read_gives_the_document_and_the_etag",
+    "config": {
+      "op": "read"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/config",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "ETag",
+              "\"sha256:aa\""
+            ]
+          ],
+          "body": {
+            "document": "{}",
+            "revision": "sha256:aa"
+          }
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "config": {
+        "body": {
+          "document": "{}",
+          "revision": "sha256:aa"
+        },
+        "etag": "sha256:aa"
+      }
+    }
+  },
+  {
+    "name": "state_gives_the_rows",
+    "config": {
+      "op": "state"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/state",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "rows": [
+              {
+                "kind": "table",
+                "name": "orders",
+                "state": "live"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "config": {
+        "body": {
+          "rows": [
+            {
+              "kind": "table",
+              "name": "orders",
+              "state": "live"
+            }
+          ]
+        },
+        "etag": null
+      }
+    }
+  },
+  {
+    "name": "create_org_posts_the_name_and_accepts_201",
+    "config": {
+      "op": "create_org",
+      "name": "web"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {
+            "name": "web"
+          }
+        },
+        "reply": {
+          "status": 201,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "org_id": "abcdefghijklmnopqrst",
+            "name": "web"
+          }
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "config": {
+        "body": {
+          "org_id": "abcdefghijklmnopqrst",
+          "name": "web"
+        },
+        "etag": null
+      }
+    }
+  },
+  {
+    "name": "create_org_is_not_resent_after_a_lost_reply",
+    "config": {
+      "op": "create_org",
+      "name": "web"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/v1/orgs",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null,
+            "Content-Type": "application/json"
+          },
+          "delay_ms": 0,
+          "body": {
+            "name": "web"
+          }
+        },
+        "fault": "unknown"
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Transport",
+        "code": "outcome_unknown",
+        "status": null,
+        "outcome_unknown": true
+      }
+    }
+  }
+]

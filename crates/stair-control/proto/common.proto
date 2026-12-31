@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+syntax = "proto3";
+
+package stair.common;
+
+// Homogeneous workers (stair-grpc-control-plane.md §9.2): no WorkerType
+// diversity on the wire.
+message HostAddress {
+  string host = 1;
+  uint32 port = 2;
+}

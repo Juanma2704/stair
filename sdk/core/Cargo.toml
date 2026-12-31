@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-sdk-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The SDK core: every Table API rule, no network I/O (P19.1 D1)"
+
+[dependencies]
+stair-wire = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+percent-encoding = "2"
+uuid = { version = "1", default-features = false, features = ["v4"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+uuid = { version = "1", default-features = false, features = ["v4", "js"] }

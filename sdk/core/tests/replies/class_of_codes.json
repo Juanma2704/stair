@@ -1,0 +1,727 @@
+[
+  {
+    "name": "not_found_404",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 404,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "not_found",
+            "message": "The table was not found.",
+            "details": null,
+            "hint": "No such table in this organization. GET /v1/orgs/<org>/tables lists the tables.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "NotFound",
+        "code": "not_found",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "PGRST202_404",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 404,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "PGRST202",
+            "message": "The function was not found, or its arguments do not match.",
+            "details": null,
+            "hint": "No function of this name takes these arguments. Send every parameter that has no default, and no others.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "NotFound",
+        "code": "PGRST202",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "file_not_found_404",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 404,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "file_not_found",
+            "message": "file_not_found",
+            "details": null,
+            "hint": "file_not_found",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "NotFound",
+        "code": "file_not_found",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "upload_not_found_404",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 404,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "upload_not_found",
+            "message": "upload_not_found",
+            "details": null,
+            "hint": "upload_not_found",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "NotFound",
+        "code": "upload_not_found",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "unauthorized_403",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 403,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "unauthorized",
+            "message": "The caller is not allowed to perform this operation.",
+            "details": null,
+            "hint": "This operation is not allowed on this table.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "PermissionDenied",
+        "code": "unauthorized",
+        "status": 403
+      }
+    }
+  },
+  {
+    "name": "unauthenticated_401",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 401,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "unauthenticated",
+            "message": "The request carries no valid credential.",
+            "details": null,
+            "hint": "Send a valid bearer token.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "PermissionDenied",
+        "code": "unauthenticated",
+        "status": 401
+      }
+    }
+  },
+  {
+    "name": "mcp_off_403",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 403,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "mcp_off",
+            "message": "An admin of this organization has turned off the hosted MCP server.",
+            "details": null,
+            "hint": "Ask an admin of the organization to turn it on.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "PermissionDenied",
+        "code": "mcp_off",
+        "status": 403
+      }
+    }
+  },
+  {
+    "name": "key_exists_409",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "key_exists",
+            "message": "A row with this key already exists.",
+            "details": null,
+            "hint": "A row with this key exists. Use Prefer: resolution=merge-duplicates to update it, or PATCH.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "key_exists",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "conflict_409",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "conflict",
+            "message": "The write conflicts with an existing constraint.",
+            "details": null,
+            "hint": "The write breaks a unique or foreign-key rule. Retrying it unchanged fails again.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "conflict",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "idempotency_key_reused_409",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "idempotency_key_reused",
+            "message": "This Idempotency-Key was used with a different request.",
+            "details": null,
+            "hint": "This Idempotency-Key went with a different request. Repeat a key only for an exact retry.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "idempotency_key_reused",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "txn_conflict_409",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "txn_conflict",
+            "message": "The transaction conflicted with another writer.",
+            "details": null,
+            "hint": "Another write deadlocked with this one and the reruns ran out. Read the rows again, then send a fresh request.",
+            "retryable": "not_as_sent",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "txn_conflict",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "version_conflict_409",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "version_conflict",
+            "message": "The declaration version has changed.",
+            "details": null,
+            "hint": "Stage 2 error; no Stage 1 route raises it.",
+            "retryable": "not_as_sent",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "version_conflict",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "stale_token_409",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "stale_token",
+            "message": "The token is not valid for this table.",
+            "details": null,
+            "hint": "Stair-Token is not for this table. Drop it, or use a token from a reply for this table.",
+            "retryable": "not_as_sent",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "stale_token",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "write_conflict_409",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "write_conflict",
+            "message": "write_conflict",
+            "details": null,
+            "hint": "write_conflict",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "write_conflict",
+        "status": 409
+      }
+    }
+  },
+  {
+    "name": "stale_schema_409",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 409,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Stair-Schema-Revision",
+              "7"
+            ]
+          ],
+          "body": {
+            "code": "stale_schema",
+            "message": "The table schema has changed.",
+            "details": null,
+            "hint": "The table changed. Call describe, adapt, then retry with Stair-Schema-Revision 7.",
+            "retryable": "not_as_sent",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "stale_schema",
+        "status": 409,
+        "schema_revision": 7
+      }
+    }
+  },
+  {
+    "name": "not_found_at_500",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 500,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "not_found",
+            "message": "The table was not found.",
+            "details": null,
+            "hint": "No such table in this organization. GET /v1/orgs/<org>/tables lists the tables.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "NotFound",
+        "code": "not_found",
+        "status": 500
+      }
+    }
+  },
+  {
+    "name": "unauthorized_at_404",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 404,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "unauthorized",
+            "message": "The caller is not allowed to perform this operation.",
+            "details": null,
+            "hint": "This operation is not allowed on this table.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "PermissionDenied",
+        "code": "unauthorized",
+        "status": 404
+      }
+    }
+  },
+  {
+    "name": "key_exists_at_400",
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/whoami",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 400,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "code": "key_exists",
+            "message": "A row with this key already exists.",
+            "details": null,
+            "hint": "A row with this key exists. Use Prefer: resolution=merge-duplicates to update it, or PATCH.",
+            "retryable": "no",
+            "retry_after_ms": null
+          }
+        }
+      }
+    ],
+    "end": {
+      "fail": {
+        "class": "Conflict",
+        "code": "key_exists",
+        "status": 400
+      }
+    }
+  }
+]

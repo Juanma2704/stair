@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-flight"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Arrow Flight SQL protocol in front of the P5.1 query seam (P5.2)"
+
+[dependencies]
+arrow = { workspace = true }
+arrow-flight = { workspace = true }
+async-trait = { workspace = true }
+stair-batch = { workspace = true }
+stair-metrics = { workspace = true }
+futures = { workspace = true }
+prometheus-client = { workspace = true }
+prost = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-stream = { workspace = true }
+tonic = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+datafusion = { workspace = true }
+hyper-util = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
+tower = { workspace = true }

@@ -1,0 +1,76 @@
+{
+  "name": "stairlabs",
+  "version": "0.2.0-rc.1",
+  "description": "TypeScript SDK for the stair Table API",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Juanma2704/stair.git",
+    "directory": "sdk/typescript"
+  },
+  "homepage": "https://github.com/Juanma2704/stair/tree/main/sdk/typescript#readme",
+  "keywords": [
+    "stair",
+    "sdk",
+    "postgres",
+    "iceberg",
+    "database"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "config": ["dist/config.d.ts"],
+      "declare": ["dist/declare/index.d.ts"],
+      "testing": ["dist/testing.d.ts"]
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "local",
+    "starter",
+    "!starter/node_modules",
+    "!starter/.next",
+    "!starter/.stair",
+    "!starter/next-env.d.ts",
+    "!starter/*.tsbuildinfo",
+    "README.md",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "exports": {
+    ".": "./dist/index.js",
+    "./config": "./dist/config.js",
+    "./declare": "./dist/declare/index.js",
+    "./testing": "./dist/testing.js"
+  },
+  "bin": {
+    "stair": "bin/stair.js"
+  },
+  "stairBridge": 1,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/core.js src/core.d.ts src/core_wasm.js src/core_wasm.d.ts dist/"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "kysely": "0.29.10",
+    "typescript": "6.0.3"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/darwin-arm64": "17.10.0-beta.17",
+    "@embedded-postgres/darwin-x64": "17.10.0-beta.17",
+    "@embedded-postgres/linux-arm64": "17.10.0-beta.17",
+    "@embedded-postgres/linux-x64": "17.10.0-beta.17"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8"
+  }
+}

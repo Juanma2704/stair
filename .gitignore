@@ -1,0 +1,118 @@
+# Inspiration source trees and indexes (local only).
+/inspiration/
+graphify-out/
+# Rust
+/target/
+factory/spike/acp-client/target/
+**/target/
+**/*.rs.bk
+*.pdb
+/spikes/   # repo-root throwaway harnesses only; evidence under paths.research/.../spikes/ is tracked
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Machine-local factory policy. Overrides factory/config.yaml permissions.
+factory/config.local.yaml
+
+# Secrets and local env
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets/
+*.secret
+aws.env
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs and temp
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+.cache/
+
+# Local scratch / junk
+.firecrawl/
+.rea/
+Untitled
+*.bak
+*.orig
+
+# Nested git metadata from vendored inspiration clones
+**/.git/
+
+# Database files
+stair-demo.db
+stair-catalog.db
+
+# Factory: It has its own repo
+factory/
+
+# Miscellaneous agent stuff
+.agents/
+.claude/
+.cursor/
+# KB folders
+kb/
+# integrations
+autzh-api/
+integrations/
+
+# Rift client metadata (never commit)
+.rift/
+
+# Not part of the stair repo
+/integrations/
+/stairlabs/
+/python-engine/
+/demos/
+
+# Local tool folders
+/.stair/
+/.zed/
+/.obsidian/
+
+# Copied in by scripts/release-sdk.sh so the npm package carries them.
+/sdk/typescript/LICENSE
+/sdk/typescript/NOTICE
+/sdk/typescript/THIRD_PARTY_NOTICES.md

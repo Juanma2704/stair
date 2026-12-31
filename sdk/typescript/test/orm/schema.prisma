@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+// Written by hand: `prisma db pull` does not find stair's views, and nothing is migrated.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Operational.
+model Task {
+  id    BigInt   @id
+  title String?
+  done  Boolean?
+
+  @@map("tasks")
+}
+
+// Lake.
+model Event {
+  id     BigInt    @id
+  taskId BigInt?   @map("task_id")
+  kind   String?
+  at     DateTime? @db.Timestamptz
+
+  @@map("events")
+}

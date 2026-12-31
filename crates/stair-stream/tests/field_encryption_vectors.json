@@ -1,0 +1,149 @@
+{
+  "format": {
+    "alg": "AES-256-GCM",
+    "key_encoding": "base64-standard",
+    "key_length_bytes": 32,
+    "nonce_length_bytes": 12,
+    "tag_length_bytes": 16,
+    "min_blob_length_bytes": 28,
+    "blob_layout": "nonce || ciphertext || tag",
+    "blob_encoding": "base64-standard-padded",
+    "envelope_grammar": "cosmos-enc:{version}:{key_name}:{blob}",
+    "envelope_prefix": "cosmos-enc",
+    "envelope_version": 1,
+    "key_name_charset": "[A-Za-z0-9._-]",
+    "aad": "lower(org) || 0x1F || lower(event_id)",
+    "plaintext_encoding": "compact JSON",
+    "nonce_encoding": "lowercase-hex"
+  },
+  "vectors": [
+    {
+      "kind": "string",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "key_name": "acme.field-key-1",
+      "org": "acme",
+      "event_id": "temp",
+      "nonce": "000102030405060708090a0b",
+      "plaintext": "hello",
+      "envelope": "cosmos-enc:1:acme.field-key-1:AAECAwQFBgcICQoLwLwBJnq6Z8hL9jhzEviKrokW6nbSfV4="
+    },
+    {
+      "kind": "bool",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "key_name": "acme.field-key-1",
+      "org": "acme",
+      "event_id": "temp",
+      "nonce": "010101010101010101010101",
+      "plaintext": true,
+      "envelope": "cosmos-enc:1:acme.field-key-1:AQEBAQEBAQEBAQEBU3b7zgqvtuTtJcFoZ85pGZpJ0cA="
+    },
+    {
+      "kind": "number",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "key_name": "acme.field-key-1",
+      "org": "acme",
+      "event_id": "temp",
+      "nonce": "020202020202020202020202",
+      "plaintext": 42,
+      "envelope": "cosmos-enc:1:acme.field-key-1:AgICAgICAgICAgICmQeKKX0LRR6e59CglsV3SpR4"
+    },
+    {
+      "kind": "object",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "key_name": "acme.field-key-1",
+      "org": "acme",
+      "event_id": "temp",
+      "nonce": "030303030303030303030303",
+      "plaintext": {"a": 1, "b": [null, false]},
+      "envelope": "cosmos-enc:1:acme.field-key-1:AwMDAwMDAwMDAwMDfD5KTg+v1VFTr4yFdhvf+hK/rKTJB1D6Ojt1uIi4z5auRURZw2PH9A=="
+    },
+    {
+      "kind": "array",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "key_name": "acme.field-key-1",
+      "org": "acme",
+      "event_id": "temp",
+      "nonce": "040404040404040404040404",
+      "plaintext": [1, "x", null],
+      "envelope": "cosmos-enc:1:acme.field-key-1:BAQEBAQEBAQEBAQEQ4mfx+4UE1h8cbRTgo8IAN/4oH3K9lXgpYln6A=="
+    },
+    {
+      "kind": "null",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "key_name": "acme.field-key-1",
+      "org": "acme",
+      "event_id": "temp",
+      "nonce": "050505050505050505050505",
+      "plaintext": null,
+      "envelope": "cosmos-enc:1:acme.field-key-1:BQUFBQUFBQUFBQUFuInGDZUQwRBsI9uM/fEh80bWQI0="
+    },
+    {
+      "kind": "string",
+      "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "key_name": "acme.field-key-2",
+      "org": "acme",
+      "event_id": "temp",
+      "nonce": "060606060606060606060606",
+      "plaintext": "second-key",
+      "envelope": "cosmos-enc:1:acme.field-key-2:BgYGBgYGBgYGBgYGGrtN/CbOejTRL9IL68M31GO4TIlG9BVfU1AzZQ=="
+    }
+  ],
+  "negative": [
+    {
+      "id": "wrong-aad",
+      "class": "auth",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "org": "other",
+      "event_id": "temp",
+      "envelope": "cosmos-enc:1:acme.field-key-1:AAECAwQFBgcICQoLwLwBJnq6Z8hL9jhzEviKrokW6nbSfV4="
+    },
+    {
+      "id": "unknown-version",
+      "class": "unknown_version",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "org": "acme",
+      "event_id": "temp",
+      "envelope": "cosmos-enc:2:acme.field-key-1:AAECAwQFBgcICQoLwLwBJnq6Z8hL9jhzEviKrokW6nbSfV4="
+    },
+    {
+      "id": "blob-too-short",
+      "class": "bad_envelope",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "org": "acme",
+      "event_id": "temp",
+      "envelope": "cosmos-enc:1:acme.field-key-1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "id": "no-prefix",
+      "class": "bad_envelope",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "org": "acme",
+      "event_id": "temp",
+      "envelope": "37.2"
+    },
+    {
+      "id": "wrong-field-count",
+      "class": "bad_envelope",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "org": "acme",
+      "event_id": "temp",
+      "envelope": "cosmos-enc:1:only-three"
+    },
+    {
+      "id": "invalid-base64",
+      "class": "bad_envelope",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "org": "acme",
+      "event_id": "temp",
+      "envelope": "cosmos-enc:1:acme.field-key-1:!!!"
+    },
+    {
+      "id": "key-name-outside-charset",
+      "class": "bad_envelope",
+      "key": "WUVMTE9XIFNVQk1BUklORVlFTExPVyBTVUJNQVJJTkU=",
+      "org": "acme",
+      "event_id": "temp",
+      "envelope": "cosmos-enc:1:a/b:AAECAwQFBgcICQoLwLwBJnq6Z8hL9jhzEviKrokW6nbSfV4="
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-controller"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stair controller process: catalog owner, scheduler and organisation apply"
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Kafka admin for Kafka-log deployments; needs cmake for librdkafka (P13.7 D13).
+kafka = ["stair-bridge/kafka-admin"]
+
+# P1.3 froze this set without stair-scheduler; P1.4 adds it as the
+# placement renderer. Still no stair-bridge, no inspiration/*.
+[dependencies]
+stair-rt = { workspace = true, features = ["dial9"] }
+stair-control = { workspace = true }
+stair-catalog = { workspace = true }
+stair-codec = { workspace = true }
+stair-scheduler = { workspace = true }
+stair-bridge = { workspace = true, features = ["postgres", "iceberg", "crypto"] }
+stair-log = { workspace = true }
+stair-metrics = { workspace = true }
+prometheus-client = { workspace = true }
+stair-org = { workspace = true }
+stair-runlog = { workspace = true }
+stair-wire = { workspace = true }
+stair-batch = { workspace = true }
+stair-usage = { workspace = true }
+tokio = { workspace = true, features = ["net"] }
+# `TaskTracker`: a generation joins the handler tasks it started (P13.11 D12).
+tokio-util = { workspace = true, features = ["rt"] }
+# `TcpListenerStream` only: the control listener is bound in `run` (so a taken
+# port fails boot) and handed to tonic as an incoming stream.
+tokio-stream = { workspace = true, features = ["net"] }
+tonic = { workspace = true }
+tonic-health = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+dotenvy = { workspace = true }
+async-trait = { workspace = true }
+# `ApplySpec`: the typed payload inside `ApplyPipelineRequest.spec`, carried as
+# canonical JSON so the proto stays thin (P1.2 Q3-A, D13).
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Jitter only: the P1.1 backoff iterators take an injected `Rng`, and the
+# reconcile tick's first fire is jittered the same way (§3.3, rule 7).
+rand = { workspace = true }
+# Timestamp fixtures in Stair Table read tests.
+chrono = { workspace = true }
+uuid = { workspace = true }
+# P12.44 D8: the credential key seals role passwords and query tokens; D10: token hashes.
+aes-gcm = { workspace = true }
+sha2 = { workspace = true }
+# P12.32 PD1: parse, check and print function bodies; the `visitor` feature walks the tree.
+sqlparser = { workspace = true, features = ["visitor"] }
+
+[dev-dependencies]
+# `test-util`: paused time, so timer assertions measure the jitter rather
+# than the scheduler.
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
+# Raw SQL seeds for the NAMES admission store tests (`tests/names_admission.rs`).
+sqlx = { workspace = true }
+# Fake workers for the §13 stream tests: `FakeHandler` scripts acks, failures
+# and out-of-band responses; `WorkerControlService` serves it over a real
+# loopback socket, so the controller's own dial path is what is exercised.
+stair-control = { workspace = true, features = ["test-util"] }
+# Real task host for DropPipeline unwind: `FakeHandler` records AssignTasks
+# but does not apply `desired_set`. `FakeFactory` does.
+stair-worker = { workspace = true, features = ["test-util"] }
+stair-bridge = { workspace = true, features = ["client", "iceberg", "test-util"] }
+# Cross-crate `TaskId` packing equality (`task_id_packing_matches_control_plane`).
+proptest = { workspace = true }
+arrow-flight = { workspace = true }

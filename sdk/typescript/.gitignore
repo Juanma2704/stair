@@ -1,0 +1,15 @@
+node_modules/
+# wasm-bindgen output, rebuilt from wasm/ (OQ-6).
+src/core.js
+src/core.d.ts
+src/core_bg.wasm
+src/core_bg.wasm.d.ts
+src/core_wasm.js
+src/core_wasm.d.ts
+# Build output (tsconfig.build.json).
+dist/
+# What Next.js and `stair dev` write when the starter runs in place.
+starter/.next/
+starter/.stair/
+starter/next-env.d.ts
+starter/*.tsbuildinfo

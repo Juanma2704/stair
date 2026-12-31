@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "stair-sdk-wasm"
+version = "0.2.0-rc.1"
+edition = "2024"
+license = "Apache-2.0"
+description = "wasm-bindgen bindings of the SDK core for the stair-sdk npm package (P19.1 D2)"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+stair-sdk-core = { path = "../../core" }
+serde_json = "1"
+# Pinned to the installed wasm-bindgen-cli; the two must match exactly.
+wasm-bindgen = "=0.2.130"
+
+# Its own workspace and lock file, excluded from the root (PD1).
+[workspace]

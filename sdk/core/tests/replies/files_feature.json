@@ -1,0 +1,193 @@
+[
+  {
+    "name": "upload_without_files_fails_before_sending",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "lake"
+      ],
+      "limits": {
+        "max_rows": 1000,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "file": {
+      "op": "upload",
+      "path": "reports/q3 final.pdf",
+      "size": 2048,
+      "content_type": "application/pdf",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "exchanges": [],
+    "end": {
+      "fail": {
+        "class": "InvalidRequest",
+        "code": "feature_missing",
+        "status": null,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "download_without_files_fails_before_sending",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "lake"
+      ],
+      "limits": {
+        "max_rows": 1000,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "file": {
+      "op": "download",
+      "path": "reports/q3 final.pdf"
+    },
+    "exchanges": [],
+    "end": {
+      "fail": {
+        "class": "InvalidRequest",
+        "code": "feature_missing",
+        "status": null,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "list_without_files_fails_before_sending",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "lake"
+      ],
+      "limits": {
+        "max_rows": 1000,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "file": {
+      "op": "list"
+    },
+    "exchanges": [],
+    "end": {
+      "fail": {
+        "class": "InvalidRequest",
+        "code": "feature_missing",
+        "status": null,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "delete_without_files_fails_before_sending",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "lake"
+      ],
+      "limits": {
+        "max_rows": 1000,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "file": {
+      "op": "delete",
+      "path": "reports/q3 final.pdf"
+    },
+    "exchanges": [],
+    "end": {
+      "fail": {
+        "class": "InvalidRequest",
+        "code": "feature_missing",
+        "status": null,
+        "outcome_unknown": false
+      }
+    }
+  },
+  {
+    "name": "list_with_files_sends",
+    "server": {
+      "version": "0.1.0",
+      "features": [
+        "files"
+      ],
+      "limits": {
+        "max_rows": 1000,
+        "max_body_rows": 1000,
+        "max_body_bytes": 1048576,
+        "max_in_list": 100
+      }
+    },
+    "file": {
+      "op": "list"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/v1/orgs/acme/files?prefix=",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"entries\":[],\"next_cursor\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": {
+      "files": "{\"entries\":[],\"next_cursor\":null}"
+    }
+  },
+  {
+    "name": "delete_without_facts_sends",
+    "file": {
+      "op": "delete",
+      "path": "reports/q3 final.pdf"
+    },
+    "exchanges": [
+      {
+        "request": {
+          "method": "DELETE",
+          "path": "/v1/orgs/acme/files?path=reports%2Fq3%20final.pdf",
+          "headers": {
+            "Authorization": "Bearer tok-secret",
+            "Idempotency-Key": null
+          },
+          "delay_ms": 0
+        },
+        "reply": {
+          "status": 200,
+          "headers": [
+            [
+              "Content-Type",
+              "application/json"
+            ]
+          ],
+          "body_text": "{\"path\":\"reports/q3 final.pdf\",\"version\":\"6a1f0c2e-3b4d-4e5f-8a9b-0c1d2e3f4a5b\",\"size\":2048,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"content_type\":\"application/pdf\",\"is_delete_marker\":true,\"created_at\":\"2026-12-16T10:00:00Z\",\"archived_at\":null}"
+        }
+      }
+    ],
+    "end": "done",
+    "outcome": "file_deleted"
+  }
+]

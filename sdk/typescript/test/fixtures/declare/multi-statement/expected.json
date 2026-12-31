@@ -1,0 +1,115 @@
+{
+  "tables": {
+    "audit_log": {
+      "kind": "operational",
+      "key": [
+        "order_id",
+        "event"
+      ],
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "event",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    "orders": {
+      "kind": "operational",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "customer",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "total",
+          "type": "double precision"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    "stock": {
+      "kind": "operational",
+      "key": [
+        "sku"
+      ],
+      "columns": [
+        {
+          "name": "sku",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "on_hand",
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "functions": [
+    {
+      "name": "close_and_log",
+      "params": [
+        {
+          "name": "order_no",
+          "type": "bigint"
+        }
+      ],
+      "returns": "setof audit_log",
+      "volatility": "volatile",
+      "sql": "with \"closed\" as (update \"orders\" set \"status\" = 'closed' where \"id\" = order_no returning \"id\") insert into \"audit_log\" (\"order_id\", \"event\", \"at\") select \"id\", 'closed' as \"event\", now() as \"at\" from \"closed\" returning *"
+    },
+    {
+      "name": "place_order",
+      "params": [
+        {
+          "name": "order_no",
+          "type": "bigint"
+        },
+        {
+          "name": "buyer",
+          "type": "text"
+        },
+        {
+          "name": "item",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "integer"
+        },
+        {
+          "name": "due",
+          "type": "double precision"
+        }
+      ],
+      "returns": "setof orders",
+      "volatility": "volatile",
+      "sql": "update \"stock\" set \"on_hand\" = \"on_hand\" - qty where \"sku\" = item;\nselect stair_util.fail('out of stock') where not coalesce((exists (select \"sku\" from \"stock\" where \"sku\" = item and \"on_hand\" >= 0)), false);\ninsert into \"orders\" (\"id\", \"customer\", \"status\", \"total\", \"created_at\") values (order_no, buyer, 'open', due, now());\ninsert into \"audit_log\" (\"order_id\", \"event\", \"at\") values (order_no, 'placed', now());\nselect * from \"orders\" where \"id\" = order_no"
+    }
+  ]
+}
