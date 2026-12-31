@@ -157,7 +157,7 @@ hkdf = "0.12"
 rmcp = { version = "=3.12.1", default-features = false }
 # stair-cli (P12.44): terminal client.
 rustyline = "14"
-comfy-table = "7"
+comfy-table = "8"
 toml = "0.8"
 rpassword = "7"
 cliclack = "0.5"
