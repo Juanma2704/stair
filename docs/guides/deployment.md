@@ -9,7 +9,7 @@ Run the controller, workers and Table API apart, so that each can restart or sca
 
 On first start it writes an admin token to `/var/lib/stair/admin-token`.
 
-The published image is `juanmartinvarela/stair-server:0.2.0-rc.1`. See [Docker Hub image](/guides/docker).
+The published image is `juanmartinvarela/stair-server:0.2.0`. See [Docker Hub image](/guides/docker).
 
 ## Separate processes
 

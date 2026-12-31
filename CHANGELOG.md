@@ -5,7 +5,10 @@ Each release has a `## [X.Y.Z]` heading; the release workflow copies that sectio
 
 ## [Unreleased]
 
-## [0.2.0-rc.1]
+## [0.2.0]
+
+- The TypeScript SDK accepts the weak `ETag` that a compressing proxy, such as Cloudflare, puts on
+  the configuration revision.
 
 - **Breaking:** the web console is part of Stair enterprise. The open edition no longer ships it,
   and the quickstart has no `console` profile. Use the CLI, the SDKs, the API or MCP.

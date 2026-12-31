@@ -45,7 +45,7 @@ Both keep the server on `127.0.0.1`. Do not open them to a network.
 | Compose quickstart | `POSTGRES_PASSWORD` in `.env` |
 | Compose quickstart, with people signing in | `STAIR_AUTHN_ISSUER`, `STAIR_AUTHN_AUDIENCE`, `STAIR_AUTHN_JWKS_URL`, `STAIR_SUPERADMINS` |
 
-Where `stair dev` uses Docker, set `STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0-rc.1`. See [With Docker](/quickstart-open-source#with-docker).
+Where `stair dev` uses Docker, set `STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0`. See [With Docker](/quickstart-open-source#with-docker).
 
 In a second terminal, [`npx stair logs`](/guides/sdk-deploy#watch-function-runs) prints function runs
 and failures as they happen.

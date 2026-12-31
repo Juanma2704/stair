@@ -71,13 +71,13 @@ Where the local server runs in Docker, you need Docker with Compose 2.20 or late
 published image in your app's folder:
 
 ```sh
-STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0-rc.1 npm run dev
+STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0 npm run dev
 ```
 
 In Windows PowerShell:
 
 ```powershell
-$env:STAIR_IMAGE = "juanmartinvarela/stair-server:0.2.0-rc.1"
+$env:STAIR_IMAGE = "juanmartinvarela/stair-server:0.2.0"
 npm run dev
 ```
 
@@ -93,7 +93,7 @@ and Docker with Compose 2.20 or later. In the folder that holds your `stair` clo
 ```sh
 cd stair/deploy/quickstart
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
-echo "STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0-rc.1" >> .env
+echo "STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0" >> .env
 docker compose pull stair
 docker compose up -d --wait --no-build
 ```

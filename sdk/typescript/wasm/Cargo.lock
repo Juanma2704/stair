@@ -134,7 +134,7 @@ dependencies = [
 
 [[package]]
 name = "stair-sdk-core"
-version = "0.2.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "percent-encoding",
  "serde",
@@ -145,7 +145,7 @@ dependencies = [
 
 [[package]]
 name = "stair-sdk-wasm"
-version = "0.2.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "stair-sdk-core",
@@ -154,7 +154,7 @@ dependencies = [
 
 [[package]]
 name = "stair-wire"
-version = "0.2.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "serde",
 ]

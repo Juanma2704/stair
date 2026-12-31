@@ -65,7 +65,7 @@ With Git and Docker Compose 2.20 or later, using the published image:
 git clone https://github.com/Juanma2704/stair
 cd stair/deploy/quickstart
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
-echo "STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0-rc.1" >> .env
+echo "STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0" >> .env
 docker compose pull stair
 docker compose up -d --wait --no-build
 docker compose exec -T stair cat /var/lib/stair/admin-token

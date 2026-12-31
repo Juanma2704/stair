@@ -81,7 +81,7 @@ export class OrgConfig {
   /** `GET /v1/orgs/{org}/config`: the stored document and its revision. */
   async read(): Promise<{ document: string; revision: string }> {
     const [done] = await this.#driver.run(this.#session.configRead(), "config_read");
-    return { document: done.body ?? "", revision: done.etag ?? "" };
+    return { document: done.body ?? "", revision: strong(done.etag) };
   }
 
   /** `POST /v1/orgs/{org}/plan`: what applying `document` on `ifMatch` would do. */
@@ -95,7 +95,7 @@ export class OrgConfig {
   async apply(document: string, ifMatch: string): Promise<Applied> {
     const operation = this.#session.configApply(encoder.encode(document), ifMatch);
     const [done] = await this.#driver.run(operation, "config_apply");
-    return { revision: done.etag ?? "", body: JSON.parse(done.body ?? "{}") as Record<string, unknown> };
+    return { revision: strong(done.etag), body: JSON.parse(done.body ?? "{}") as Record<string, unknown> };
   }
 
   /** `GET /v1/orgs/{org}/state`: one row per object. */
@@ -142,4 +142,9 @@ function newSession(url: string, org: string, token: string): Session {
   } catch (error) {
     throw error instanceof Failure ? fromFailure(error) : error;
   }
+}
+
+/** A proxy that compresses a reply, as Cloudflare does, marks its ETag weak. The revision is the same. */
+function strong(etag: string | null | undefined): string {
+  return (etag ?? "").replace(/^W\/|"/g, "");
 }

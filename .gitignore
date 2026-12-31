@@ -96,14 +96,13 @@ factory/
 kb/
 # integrations
 autzh-api/
-integrations/
 
 # Rift client metadata (never commit)
 .rift/
 
 # Not part of the stair repo
-/integrations/
 /stairlabs/
+/stair-sdk/
 /python-engine/
 /demos/
 

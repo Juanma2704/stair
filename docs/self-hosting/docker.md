@@ -18,7 +18,7 @@ cp .env.example .env
 ## Set the secrets
 
 1. In `.env`, set `POSTGRES_PASSWORD` to a long random value.
-2. In `.env`, set `STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0-rc.1`, the published [image](/guides/docker).
+2. In `.env`, set `STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0`, the published [image](/guides/docker).
 3. To let people sign in, add your identity provider's values to `.env`:
 
    ```sh

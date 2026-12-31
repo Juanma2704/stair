@@ -1,6 +1,6 @@
 # What works today
 
-Stair is at `0.2.0-rc.1`. This page says what is built in the code.
+Stair is at `0.2.0`. This page says what is built in the code.
 
 ## Built
 

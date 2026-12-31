@@ -6,7 +6,7 @@ worker and the Table API, for `amd64` and `arm64`.
 ## Download it
 
 ```sh
-docker pull juanmartinvarela/stair-server:0.2.0-rc.1
+docker pull juanmartinvarela/stair-server:0.2.0
 ```
 
 Use the version number of a release, without the `v`. Pin it: while Stair is below 1.0, a
@@ -27,7 +27,7 @@ so use it with the downloaded image.
 2. In `deploy/quickstart/.env`, set the image:
 
    ```sh
-   STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0-rc.1
+   STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0
    ```
 
 3. Download and start it:
@@ -45,7 +45,7 @@ Then [sign in](/local-development/cli-getting-started#sign-in-to-a-local-server)
 [`stair dev`](/guides/sdk-deploy#work-locally) runs the image you name:
 
 ```sh
-STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0-rc.1 npm run dev     # in an app with stairlabs
+STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0 npm run dev     # in an app with stairlabs
 ```
 
 ## What is in the image

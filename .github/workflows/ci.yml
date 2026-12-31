@@ -83,6 +83,14 @@ jobs:
       - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2
         with:
           tool: cargo-nextest
+      # The change-capture tests need logical decoding, and a service takes no server arguments.
+      - name: Turn on logical decoding
+        env:
+          PG: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$PG" psql -U postgres -c 'ALTER SYSTEM SET wal_level = logical' -c 'ALTER SYSTEM SET max_connections = 400'
+          docker restart "$PG"
+          timeout 60 sh -c 'until docker exec "$PG" pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done'
       - run: cargo nextest run --workspace --locked --run-ignored ignored-only -j 1
 
   # The SDK release script's own tests, then a dry run: it builds, packs and tests both packages.
