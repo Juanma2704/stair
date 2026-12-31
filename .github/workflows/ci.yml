@@ -50,7 +50,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake clang libclang-dev libssl-dev pkg-config protobuf-compiler
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2
         with:
           tool: cargo-nextest
       - run: cargo nextest run --workspace --locked
@@ -80,7 +80,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake clang libclang-dev libssl-dev pkg-config protobuf-compiler
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2
         with:
           tool: cargo-nextest
       # The change-capture tests need logical decoding, and a service takes no server arguments.
