@@ -83,8 +83,8 @@ Stair-By: ana
 | `edits` | Every edit |
 | `rows` | Every edit, inserted row and delete. Rows the view lacks are deleted |
 
-With `"preview": true` nothing changes and the reply counts what would. API keys, deploy keys and
-hosted MCP sessions cannot call this.
+With `"preview": true` nothing changes and the reply counts what would. Deploy keys
+cannot call this.
 
 ## Change columns
 

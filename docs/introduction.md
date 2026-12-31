@@ -13,7 +13,7 @@ Stair replaces that pile with one backend:
 
 1. **Declare.** You say which tables and functions you want, in TypeScript or JSON.
 2. **Ship.** Stair shows you the plan, then creates them.
-3. **Manage.** Change them from the CLI, the API, an agent or the enterprise console. The same plan applies.
+3. **Manage.** Change them from the CLI, the API or an agent. The same plan applies.
 4. **Analyze.** Join app data with events and history in SQL, without loading your app's database.
 5. **Govern.** Apps and agents never hold a database password. They hold a token for the API.
 
@@ -36,13 +36,9 @@ the CLI and the MCP server. Each token has one role for the whole project: reade
 One installation serves [one project](/concepts#one-project-per-installation); a second project needs
 a second installation. The source is Apache-2.0, so a fork may remove that limit.
 
-The [**enterprise edition**](/enterprise/) adds rights per table and function, members and groups,
-API keys with owners, hosted MCP, connectors and copies of tables to other databases. As stair Enterprise, it also serves many
-projects on one installation.
-
 ## Next
 
-- [Try Stair on your machine](/quickstart-open-source), or use the [Cloud quickstart](/quickstart).
+- [Try Stair on your machine](/quickstart-open-source).
 - [Learn the core concepts](/concepts).
 - [Follow the Stair way to build](/guides/the-stair-way).
 - [Check what works today](/status).

@@ -1,14 +1,11 @@
 # Monitor replication
 
-Check that copies are running, see how far behind they are, and fix the ones that stopped. Copies to
-other databases and webhooks are [sinks](/guides/sinks), which need the
-[enterprise edition](/enterprise/).
+Check that copies are running, see how far behind they are, and fix the ones that stopped.
 
 ## See the state
 
 ```sh
-stair config list sink       # each sink, its state and a detail
-stair config list table      # each table
+stair config list table      # each table, its state and a detail
 ```
 
 The same is at `GET /v1/orgs/{project}/state`.
@@ -21,13 +18,13 @@ The same is at `GET /v1/orgs/{project}/state`.
 
 ## Read the logs
 
-The [execution log](/guides/logs) records sink and webhook work:
+The [execution log](/guides/logs) records what failed:
 
 ```http
-GET /v1/orgs/acme/logs?kind=eq.sink&status=eq.failed
+GET /v1/orgs/acme/logs?status=eq.failed
 ```
 
-The server's own log names the sink, the table and the reason. It never prints a row or a secret.
+The server's own log names the table and the reason. It never prints a row or a secret.
 
 ## Metrics
 
@@ -44,14 +41,11 @@ replication include:
 
 ## When a copy stops
 
-1. Read the detail in `stair config list sink` and the log.
-2. Check the destination: is it reachable, is the password right, is there a table of the same name
-   that Stair did not create?
-3. Fix the cause. A passing error is retried by itself.
+1. Read the detail in `stair config list table` and the log.
+2. Fix the cause. A passing error is retried by itself.
 
 ## When a copy lags
 
-- Is the destination slow or out of space?
 - Is a worker running, and does it have free slots (`STAIR_WORKER_SLOTS`)?
 - For change capture, check the replication slot on your Postgres. An unread slot keeps disk in use.
 

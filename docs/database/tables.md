@@ -35,8 +35,7 @@ export const orders = table("orders", {
 
 :::
 
-For a project with no document yet, use `config diff --new` and `config apply --new`. You can also edit tables in
-the console.
+For a project with no document yet, use `config diff --new` and `config apply --new`. 
 
 ## Secure a table
 
@@ -49,8 +48,6 @@ export const ordersOf = query({
   body: ({ who }) => orders.where({ customer: who }),
 });
 ```
-
-To limit an app or agent to some tables, use an [enterprise grant](/guides/access-control).
 
 ## Check what you have
 

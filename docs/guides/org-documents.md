@@ -45,7 +45,6 @@ it from your code.
 | `schedules` | Clocks that call functions | [Schedules and pipelines](/guides/pipelines) |
 | `materialized_views` | Tables that hold the result of a query | [Schedules and pipelines](/guides/pipelines) |
 | `pipelines` | When to refresh those views | [Schedules and pipelines](/guides/pipelines) |
-| `sinks` | Other places that get a copy of tables. [Enterprise edition](/enterprise/) | [Copy tables out](/guides/sinks) |
 | `retire` | Tables to take out of use | [Below](#remove-a-table) |
 | `settings` | Project switches: `cdc` and `traces` | [Below](#settings) |
 | `sources`, `stream` | Kafka and PgLog streams, partly built | [Schedules and pipelines](/guides/pipelines#streams) |
@@ -61,7 +60,7 @@ Each entry under `tables` has a name (its label) and these fields:
 | `kind` | all | `operational` (Postgres) or `lake` ([analytical](/guides/lake)) |
 | `columns` | all | In order. Each has `name`, `type` and `nullable` (default `true`) |
 | `key` | all | The columns that identify a row |
-| `dataset` | all | A group of tables that grants can name. Default `default` |
+| `dataset` | all | A group of tables. Default `default` |
 | `indexes` | operational | Each has `columns` and an optional `where` for a partial index |
 | `write` | lake | `upsert` (default, needs a `key`) or `append_only` (no `key`) |
 | `partition` | lake | The column the data is partitioned by |

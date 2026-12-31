@@ -206,8 +206,7 @@ npx stair init --app shop
 ```
 
 It creates the project (or takes one with `--org <id>`), makes the app's runtime key and a deploy key,
-and writes `stair.json`. Add `--organization <id>` to create it inside an organization, which the
-enterprise edition requires for a person.
+and writes `stair.json`.
 
 It prints four values once:
 
@@ -258,7 +257,7 @@ The database changes before the site does, so deploy the site right after.
 | `table(name, columns)` | An operational table. `.key(…)`, `.index(columns, { where })` |
 | `lakeTable(name, columns)` | An [analytical table](/guides/lake). `.appendOnly()`, `.partitionBy(column)` |
 | `table(name, { key, from, columns })` | A [synced table](/guides/synced-tables) |
-| `.dataset(name)` | The group that grants can name |
+| `.dataset(name)` | A group of tables |
 
 Column builders: `c.integer()`, `c.bigint()`, `c.double()`, `c.text()`, `c.varchar()`, `c.boolean()`,
 `c.timestamp()`, `c.timestamptz()`, `c.bytea()`. Add `.key()`, `.notNull()` or `.index()`.
@@ -362,7 +361,7 @@ export const oldOrders = retired("old_orders");
 | Add a table or a nullable column at the end | Applies |
 | Remove a table from the code | Stops and names the `retired()` line to add. Retired tables keep their data |
 | Add an index to an existing table | Stops without `--allow-index-lock` |
-| Change a function | Applies. It loses its grants, and the plan names them |
+| Change a function | Applies. The plan names it |
 | Remove a function, schedule or view | Stops without `--confirm-destructive` |
 
 Do not leave `--confirm-destructive` in a saved build command.

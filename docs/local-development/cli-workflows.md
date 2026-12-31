@@ -95,7 +95,7 @@ stair config diff --new
 stair config apply --new
 ```
 
-This copies structure, not rows. Put each sink's secret on the new server.
+This copies structure, not rows. Put each secret the document names on the new server.
 
 ## Key commands
 

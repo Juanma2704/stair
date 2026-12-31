@@ -41,14 +41,9 @@ To serve the docs under a path, such as `/docs/` behind the website, build with
 - Write about what exists. Leave out what Stair does not have.
 - Short sentences, one idea each. Lead with what the reader can do.
 - Keep internal design ids and private notes out.
-- Mark enterprise pages and sections: an `::: info Enterprise edition` box, and `ee()` in the
-  sidebar.
+- Document the open-source edition only. Enterprise pages live in `enterprise/`, which is not
+  published.
 - Link only to other pages in this folder or to public sites.
-
-## The Cloud address
-
-`quickstart.md` and the `Console` link in `.vitepress/config.mts` name the Cloud console's address.
-Change both when the domain changes.
 
 ## Renaming the product
 

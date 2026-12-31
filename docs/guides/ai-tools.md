@@ -7,8 +7,7 @@ Connect your coding agent to Stair, so it can read your tables and propose chang
 | Your agent | Connect it with |
 |---|---|
 | Claude Code, Codex, Cursor | The [local MCP server](#the-local-mcp-server) |
-| Any MCP client, on a server with hosted MCP | [A web address](#a-web-address) |
-| Any agent that can run commands | [The CLI and an access token](#the-cli-and-an-access-token) |
+| Any agent that can run commands | [The CLI](#the-cli) |
 
 See [every way to connect](/guides/connect-agents), with the token each one takes.
 
@@ -54,22 +53,11 @@ Add it to your agent's MCP settings, with the full path to the program:
 
 Then ask: "List my Stair tables." See [Connect an agent with MCP](/guides/mcp) for the tool groups.
 
-## A web address
+## The CLI
 
-On a server with [hosted MCP](/enterprise/hosted-mcp), open **Connect**, then **MCP**, in the console
-and paste what it shows. You sign in in the browser, and there is no token to copy.
-
-## The CLI and an access token
-
-An [access token](/guides/access-tokens) lets an agent act as you, for a limited time and in one
-project:
-
-```sh
-stair access-token create agent --project <id> --expires 7
-```
-
-Put the token in the agent's environment as `STAIR_TOKEN`, with `STAIR_URL` and `STAIR_ORG`. The
-agent can then run `stair tables`, `stair query` and `stair config diff`.
+Put a [service token](/guides/api-keys#service-tokens) in the agent's environment as `STAIR_TOKEN`,
+with `STAIR_URL` and `STAIR_ORG`. The agent can then run `stair tables`, `stair query` and, with an
+`admin` token, `stair config diff`.
 
 ## A prompt to start from
 

@@ -6,8 +6,7 @@ and your agents all reach it through one API.
 ## Use as much as you need
 
 You can use Stair as a place for tables with an API, and nothing else. When you need more, the same
-project takes functions, schedules, files, analytical tables and, in the
-[enterprise edition](/enterprise/), copies to other databases.
+project takes functions, schedules, files, and analytical tables.
 
 ## The parts
 
@@ -51,13 +50,7 @@ roles, tables, indexes and functions, and hands work to workers.
 
 ### Worker
 
-Moves rows from the change log into analytical tables, captures changes, copies tables to other
-places ([enterprise edition](/enterprise/)), runs scheduled functions and pipelines, and serves analytical reads.
-
-### Console
-
-A web app, in the [enterprise edition](/enterprise/), to see and change a project: tables, SQL, functions, pipelines, logs, usage and how to
-connect.
+Moves rows from the change log into analytical tables, captures changes, runs scheduled functions and pipelines, and serves analytical reads.
 
 ### SDKs and CLI
 

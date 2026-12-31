@@ -13,7 +13,7 @@ as one transaction, and your app and agents call it by name.
 
 ## Create a function
 
-Write it in the console's **Functions** page, in the project document, in TypeScript, or with the CLI.
+Write it in the project document, in TypeScript, or with the CLI.
 
 ### A first function
 
@@ -177,7 +177,6 @@ runs once, however often you retry it.
 | Edition | Who may call |
 |---|---|
 | Open | `reader` calls `stable` and `immutable` functions; `writer` and `admin` call all |
-| Enterprise | [Grants per function](/guides/access-control). A caller granted a function needs no rights on the tables it touches |
 
 ## Next
 

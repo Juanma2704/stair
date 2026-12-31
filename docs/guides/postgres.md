@@ -12,7 +12,7 @@ Use **Postgres 16 or newer**.
 `STAIR_ORG_PG_USER` must be able to create databases and roles and grant them rights, and connect to
 a maintenance database (`postgres` unless `STAIR_ORG_PG_MAINTENANCE_DB` says otherwise).
 
-Under `oss` and `cloud`, the controller checks the roles and databases it made after each apply.
+Under `oss`, the controller checks the roles and databases it made after each apply.
 
 ## Connecting
 

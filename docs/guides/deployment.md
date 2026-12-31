@@ -1,4 +1,4 @@
-# Processes and failover
+# Processes
 
 Run the controller, workers and Table API apart, so that each can restart or scale on its own.
 
@@ -30,7 +30,6 @@ Only the Table API should be reachable from outside. Build from source with
 |---|---|---|
 | `dev` | Your own machine | Allows a SQLite catalog; skips role checks |
 | `oss` | Self-hosting. `stair-server`'s default | Role checks on; open edition |
-| `cloud` | A hosted, multi-tenant service. Needs the [enterprise edition](/enterprise/) | Role checks on; Iceberg catalog needs sign-in; sinks need an allow list |
 
 ## Secrets
 
@@ -57,43 +56,10 @@ stair-server check-config --role worker
 It prints every value in effect and one `problem:` line for each thing a start would refuse. It never
 prints a secret.
 
-## Run two controllers
-
-A second controller waits and takes over when the leader stops or its server dies.
-This works on any setup. The open edition does not promise failover. The enterprise
-edition has a ready Kubernetes setup.
-
-Measured on a local three-node cluster, when the leader's server lost power: the second
-controller led after 10 to 13 s, and deploys, new projects and workflows worked again
-within about 13 s.
-
-- Run the controllers on different servers, against the same catalog. The catalog must
-  be Postgres, reached by a direct or session-mode connection, not a transaction
-  pooler.
-- Give every copy of every process the same secrets and settings. That includes
-  `credential-key` and the control tokens.
-- Give workers and the Table API every controller, as a list or as one name that
-  resolves to all of them: see [Controller addresses](/reference/configuration#controller-addresses).
-- Set `STAIR_STOP_WAIT_SECS=5` on the controllers.
-- A waiting controller opens its ports and answers only the gRPC health check. The
-  check of the empty service name answers `SERVING` on every copy. Use it for
-  readiness, so that a rolling upgrade can go on. The check of
-  `stair.control.StairControl` answers `SERVING` only on the leader.
-- For workers and the Table API to stay up too, run at least two of each, and put the
-  Table API copies behind a load balancer that checks `GET /healthz`.
-
-During a takeover an apply takes longer, and the command waits for it: see
-[Slow applies](#slow-applies).
-
 ## Upgrade
 
 Upgrade the controllers first, then the workers, then the Table API. A worker that is
 not upgraded yet is not protected from a controller that lost the lead.
-
-::: warning The first upgrade to failover
-No deploy may run while you upgrade from a version without failover. The old
-controller does not record its deploys, so the new one cannot finish them.
-:::
 
 ## Check health
 

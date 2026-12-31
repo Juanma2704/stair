@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
-
-// The public copy of the docs has no enterprise pages: their links open one
-// page that says so.
-const hasEnterprise = existsSync(new URL('../enterprise', import.meta.url))
-const enterprise = (link: string) => (hasEnterprise ? link : '/enterprise-edition')
 
 // The product's display name. Change it here and the title, navigation and page
 // titles follow; page bodies spell it out (see docs/README.md for a rename).
@@ -13,9 +7,6 @@ const product = 'Stair'
 // The path the site is served under, for example `/docs/` behind the website.
 const base = process.env.DOCS_BASE ?? '/'
 const repo = 'https://github.com/juanma2704/stair'
-
-// Marks an enterprise page in the sidebar.
-const ee = (text: string) => `${text} <span class="ee">Enterprise</span>`
 
 // A sidebar group title with a small line icon.
 const group = (body: string, text: string) =>
@@ -59,14 +50,6 @@ export default defineConfig({
   ],
   markdown: {
     theme: code,
-    config: (md) => {
-      md.core.ruler.push('enterprise-links', (state) => {
-        for (const token of state.tokens.flatMap((block) => block.children ?? [])) {
-          const href = token.type === 'link_open' ? token.attrGet('href') : null
-          if (href?.startsWith('/enterprise/')) token.attrSet('href', enterprise(href))
-        }
-      })
-    },
   },
   themeConfig: {
     // The wordmark already says the product name.
@@ -79,8 +62,7 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: `What is ${product}`, link: '/introduction' },
-          { text: 'Quickstart: open source', link: '/quickstart-open-source' },
-          { text: 'Quickstart: Cloud', link: '/quickstart' },
+          { text: 'Quickstart', link: '/quickstart-open-source' },
           { text: 'Next.js quickstart', link: '/guides/nextjs' },
           { text: 'Build with AI tools', link: '/guides/ai-tools' },
           { text: 'API keys and tokens', link: '/guides/api-keys' },
@@ -108,16 +90,12 @@ export default defineConfig({
           { text: 'Functions', link: '/guides/functions' },
           { text: 'Files', link: '/guides/files' },
           { text: 'Schedules and pipelines', link: '/guides/pipelines' },
-          { text: ee('Webhooks'), link: '/database/webhooks' },
-          { text: ee('Connector sources'), link: enterprise('/enterprise/connectors') },
           {
             text: 'AI agents',
             collapsed: true,
             items: [
               { text: 'Ways to connect', link: '/guides/connect-agents' },
               { text: 'Connect an agent with MCP', link: '/guides/mcp' },
-              { text: ee('Keys for apps and agents'), link: '/guides/agent-apps' },
-              { text: ee('Hosted MCP'), link: enterprise('/enterprise/hosted-mcp') },
             ],
           },
         ],
@@ -139,11 +117,9 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: 'Access control', link: '/guides/access-control' },
-          { text: 'Access tokens', link: '/guides/access-tokens' },
           { text: 'Sign-in and tokens', link: '/guides/security' },
           { text: 'Replication', link: '/database/replication' },
           { text: 'Monitor replication', link: '/database/replication-monitoring' },
-          { text: 'Copy tables out', link: '/guides/sinks' },
           { text: 'Execution log', link: '/guides/logs' },
           { text: 'Usage', link: '/guides/usage' },
         ],
@@ -158,11 +134,10 @@ export default defineConfig({
           { text: 'Local install security', link: '/self-hosting/local-security' },
           { text: 'S3 storage', link: '/self-hosting/s3' },
           { text: 'Docker Hub image', link: '/guides/docker' },
-          { text: 'Processes and failover', link: '/guides/deployment' },
+          { text: 'Processes', link: '/guides/deployment' },
           { text: 'Postgres requirements', link: '/guides/postgres' },
           { text: 'Neon', link: '/postgres/neon' },
           { text: 'Supabase', link: '/postgres/supabase' },
-          { text: 'Enterprise edition', link: enterprise('/enterprise/') },
         ],
       },
       {

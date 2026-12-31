@@ -127,6 +127,4 @@ not take its keys from `STAIR_S3_*`: also set `AWS_ACCESS_KEY_ID` and `AWS_SECRE
 large groups of rows do not move. The quickstart sets these and `STAIR_LAKE_ENGINE` for you.
 
 Under the `dev` and `oss` [deployment kinds](/guides/deployment#deployment-kind), Stair calls the
-catalog with no credential, so keep the catalog on a network only Stair can reach. Under `cloud` it
-signs in to the catalog with OAuth2, with a writer and a reader client per project that you create in
-your identity provider.
+catalog with no credential, so keep the catalog on a network only Stair can reach.

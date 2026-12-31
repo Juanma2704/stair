@@ -82,7 +82,7 @@ The **Who** column uses these levels:
 | `GET /v1/orgs/{org}/functions` | reader | List functions. |
 | `GET /v1/orgs/{org}/functions/{name}` | reader | Call a function read-only, arguments in the query. |
 | `POST /v1/orgs/{org}/functions/{name}` | reader or writer | Call a function, arguments as a JSON object. A `volatile` function needs writer. |
-| `GET /v1/orgs/{org}/whoami` | reader | The caller as the Table API sees it. In the enterprise edition, `key` holds an API key's `id` and `owner`. |
+| `GET /v1/orgs/{org}/whoami` | reader | The caller as the Table API sees it. |
 
 ### Request headers
 
@@ -132,7 +132,7 @@ Files need `STAIR_FILES=on` on the controller, `STAIR_AUTH_MODE=enforce`, and th
 | `POST /v1/orgs/{org}/datasets/{dataset}/tables` | org admin, or `creator` on the dataset or the org | Add one table in the `agent_*` dataset named in the path: `{"label", "table": <tables entry>, "dry_run"}`; leave out `table.dataset` or give the same name. A dry run (the default) answers the plan; with `"dry_run": false` and `Stair-By` it applies on the revision it read. Refused unless the plan is that one `create`. |
 | `POST /v1/orgs/{org}/tables/{label}/retire` | org admin | Retire a table. Body names its `table_id`. |
 | `POST /v1/orgs/{org}/tables/{label}/purge` | org admin | Delete a retired table's data. Body names its `table_id`. |
-| `POST /v1/orgs/{org}/synced-tables/{name}/give-back` | org admin; no API key, deploy key or hosted MCP session | [Give edits or rows of a synced table back](/guides/synced-tables#undo-edits) to its pipeline. `{"scope": "column" \| "edits" \| "rows", "column"?, "preview"?}`, with `Stair-By`. Answers `{"edits", "created", "deleted"}`. `404` for no such table, `409` when it is not synced or stays busy, `400` for a bad column or body. |
+| `POST /v1/orgs/{org}/synced-tables/{name}/give-back` | org admin; no deploy key | [Give edits or rows of a synced table back](/guides/synced-tables#undo-edits) to its pipeline. `{"scope": "column" \| "edits" \| "rows", "column"?, "preview"?}`, with `Stair-By`. Answers `{"edits", "created", "deleted"}`. `404` for no such table, `409` when it is not synced or stays busy, `400` for a bad column or body. |
 | `POST /v1/orgs/{org}/materialized-views/{name}/purge` | org admin; no deploy key | Delete a [retired view](/guides/pipelines#remove-a-view) and its access rows. No body. |
 | `PUT /v1/orgs/{org}/app` | org admin; no deploy key | Record the app: `{"app": "shop", "production": false, "runtime": "service:shop-runtime"}`. `runtime` names the [key that scheduled functions run as](/guides/pipelines#whose-rights-a-run-has); `production` and `runtime` may be left out. |
 
@@ -143,16 +143,10 @@ controller is lost during a deploy, these two routes and `POST .../datasets/{dat
 it again themselves, for at most twice `STAIR_APPLY_TIMEOUT_SECS` plus 60 s, so a request can
 take that long. Every other org call is sent once.
 
-In the enterprise edition, the runtime principal an app names must be a project key (an API key with no
-owner). Any other name answers `400 runtime_not_project_key`.
-
-
 ## Schedules and runs
 
 See [Schedules and pipelines](/guides/pipelines#watch-your-runs).
-"Run reader" means an org admin, a superadmin, or a person or API key with `writer` on the
-org. Under `STAIR_AUTH_MODE=enforce` the admin token, a delegated token (hosted MCP), a
-source and a deploy key are refused.
+"Run reader" means an org admin, a superadmin, or a `writer` of the org. Under `STAIR_AUTH_MODE=enforce` the admin token and a deploy key are refused.
 
 | Method and path | Who | Does |
 |---|---|---|
@@ -186,22 +180,18 @@ An open-edition installation serves [one org](/concepts#one-project-per-installa
 
 | Method and path | Who | Does |
 |---|---|---|
-| `GET /v1/instance` | signed in; an access token limited to one project and a deploy key are refused; an org service token sends `Stair-Org` | `{"single_org": true, "org": "shop"}`, with `"org": null` before the first apply. The enterprise edition answers `{"single_org": false, "org": null}`. |
+| `GET /v1/instance` | signed in; a deploy key is refused; an org service token sends `Stair-Org` | `{"single_org": true, "org": "shop"}`, with `"org": null` before the first apply. |
 | `GET /v1/orgs` | superadmin | List orgs. |
-| `GET /v1/orgs?creator=me` | signed in, an [access token](#access-tokens), or a global service token that is a superadmin | The orgs the caller created and still belongs to: `{"orgs": […], "unavailable": […]}`. Superadmin rights do not add rows for a person. A global service token gets the orgs that service created. |
-| `POST /v1/orgs` | signed in | Create an org: `{"name": "…", "organization": null}`. Answers `201` with `org_id` and `name`. On the enterprise edition a person must name an `organization`; the admin token and service tokens need not. |
+| `GET /v1/orgs?creator=me` | signed in, or a global service token that is a superadmin | The orgs the caller created and still belongs to: `{"orgs": […], "unavailable": […]}`. Superadmin rights do not add rows for a person. A global service token gets the orgs that service created. |
+| `POST /v1/orgs` | signed in | Create an org: `{"name": "…", "organization": null}`. Answers `201` with `org_id` and `name`. |
 | `GET /v1/orgs/{org}` | superadmin | One org. |
 | `DELETE /v1/orgs/{org}` | org admin | Delete an org. |
 | `POST /v1/orgs/{org}/destroy` | superadmin | Destroy an org and its data. |
 
-In the enterprise edition, a signed-in user who is not a superadmin may hold at most 10 orgs by
-default (`STAIR_PROJECTS_PER_CREATOR` on the controller), and the instance holds at most 512
-(`STAIR_PROJECT_CEILING`).
-
 ## Database connection
 
-Under `STAIR_AUTH_MODE=enforce`, for a person with the `admin` role or a superadmin. API keys, deploy
-keys, the admin token and hosted MCP are refused. Replies hold a password and are `no-store`.
+Under `STAIR_AUTH_MODE=enforce`, for a person with the `admin` role or a superadmin. Deploy
+keys and the admin token are refused. Replies hold a password and are `no-store`.
 
 | Method and path | Who | Does |
 |---|---|---|
@@ -218,9 +208,7 @@ not `db.<ref>.supabase.co`), `next_deploy`, or the step that failed.
 
 ## Service tokens
 
-Only under `STAIR_AUTH_MODE=enforce`. The admin token is refused here. The three
-`/v1/orgs/{org}/service-tokens` rows below are the open edition; in the enterprise edition see
-[API keys](#api-keys).
+Only under `STAIR_AUTH_MODE=enforce`. The admin token is refused here. 
 
 | Method and path | Who | Does |
 |---|---|---|
@@ -241,69 +229,11 @@ Only under `STAIR_AUTH_MODE=enforce`. See [Deploy keys](/guides/security#deploy-
 | `GET /v1/orgs/{org}/deploy-keys` | org admin | List them. |
 | `DELETE /v1/orgs/{org}/deploy-keys/{id}` | org admin | Revoke one. |
 
-## Members, groups and grants <span class="ee">Enterprise</span>
-
-The routes under `/members`, `/access`, `/groups` and `/settings` are listed in
-[Members and grants](/guides/access-control#over-http).
-
-## API keys
-
-Enterprise edition, under `STAIR_AUTH_MODE=enforce`. A key's principal is `service:<name>`; its
-secrets are service tokens. Paths start `/v1/orgs/{org}`. Every reply with a secret is
-`no-store`. The rules are in [API keys](/guides/agent-apps).
-
-"Member" means a signed-in person who is a member of the project, or a superadmin. An API key, a
-deploy key and a hosted MCP session are refused; a deployment-wide superadmin service token
-counts as a superadmin.
-
-| Method and path | Who | Does |
-|---|---|---|
-| `POST /service-tokens` | member | Create a key and its first secret: `{"name": "ci", "role": "writer"}`. `role` is required; the enterprise edition ignores it. `201` with `id` (the secret's), `token`, `key` (`id`, `principal`, `owner`; `owner` is `null` for a project key) and `next`, an example grant. `409 name_taken` or `409 key_limit`. |
-| `GET /service-tokens` | org admin | `{"tokens": [{"id", "name", "key", "dead"}]}`. `key` is the key id, or `null` for a source's secret and one minted before the upgrade. `dead` is true when no key accepts the secret. |
-| `DELETE /service-tokens/{id}` | admin, or the key's owner | Revoke one secret. `204`. A member gets `404` for any other id. |
-| `GET /api-keys` | member | `[{"id", "name", "owner"}]`, paged. |
-| `GET /api-keys/{name}/access` | admin, or the key's owner | `[{"kind", "name", "right"}]`, paged. `name` is `null` for the project, for a dropped table and for one the owner may not see. |
-| `GET /api-keys/{name}/secrets` | admin, or the key's owner | `{"secrets": [{"id"}]}`. |
-| `POST /api-keys/{name}/secrets` | the owner of an owned key; an admin for a project key | No body. `201` with `id`, `token` and `key`. `409 secret_limit` when an owned key holds two. |
-| `DELETE /members/service:{name}` | admin, or the key's owner | Remove the key, its grants and groups, and revoke its secrets. `204`. |
-| `GET /settings` | org admin | `{"key_limit": 10, "mcp": "on"}`. |
-| `PUT /settings/key-limit` | org admin | `{"key_limit": 10}`, 0 to 2147483647. Keys per member; 0 means only admins create keys. |
-
-## Access tokens
-
-Only under `STAIR_AUTH_MODE=enforce`; under `off` these routes answer `403`. They take
-a person's own sign-in token and nothing else: a service token, a deploy key, the admin
-token, a delegated token and an access token are all refused. See
-[Access tokens](/guides/security#access-tokens) for what a token can do.
-
-| Method and path | Who | Does |
-|---|---|---|
-| `POST /v1/access-tokens` | signed in | Create: `{"name": "agent", "expires_in_days": 30, "project": "<org id>"}`; the last two are optional. Answers `201` with `id`, `token`, `name`, `project`, `created_at` and `expires_at`. The `token` shows only here. |
-| `GET /v1/access-tokens` | signed in | `{"tokens": [{"id", "name", "project", "created_at", "expires_at"}]}`. `project` is `null` for no limit. A superadmin may add `?person=<user id>`, without `user:`, to list another person's. |
-| `DELETE /v1/access-tokens/{id}` | signed in | Revoke your own token; a superadmin may revoke any. `204`, or `404`. |
-
-A name is 1 to 64 characters with no control character. A token lasts 7 days unless
-`expires_in_days` says 1 to 90. Leave `project` out for no limit. Times are RFC 3339 in
-UTC with whole seconds. Creating answers `404` when you are not a member of `project`,
-and `409 token_limit` when you already hold 20 live tokens.
-
 ## Execution log
 
 | Method and path | Who | Does |
 |---|---|---|
 | `GET /v1/orgs/{org}/logs` | writer; `refused`, `read` and `write` entries need org admin | The [execution log](/guides/logs). |
-
-## Connector sources <span class="ee">Enterprise</span>
-
-The Table API forwards these to [the integration layer](/enterprise/connectors).
-
-| Method and path | Does |
-|---|---|
-| `GET /v1/orgs/{org}/sources/connectors` | Connectors and their settings. |
-| `POST /v1/orgs/{org}/sources/previews` | Suggest a table for a connector's settings. |
-| `GET`, `POST /v1/orgs/{org}/sources` | List or create sources. |
-| `GET`, `PATCH`, `DELETE /v1/orgs/{org}/sources/{name}` | One source. |
-| `POST /v1/orgs/{org}/sources/{name}/runs`, `/pause`, `/resume` | Run, pause or resume it. |
 
 ## Errors
 

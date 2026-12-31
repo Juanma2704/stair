@@ -3,7 +3,6 @@
 The fastest way to try Stair: a small notes app on your own machine, with no account or token. On
 Linux or macOS you need Node 20.19 or later (on Node 22, 22.12 or later), and nothing else.
 
-Want it hosted instead? Use the [Cloud quickstart](/quickstart).
 
 ::: info Docker is still needed in some cases
 Windows and Alpine Linux run the local server in Docker. See [With Docker](#with-docker).

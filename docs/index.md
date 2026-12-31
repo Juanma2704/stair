@@ -30,7 +30,6 @@ Help me set up Stair in this app. Do the following:
 ```
 
 ```sh [CLI]
-# Install it from your console: Connect, then CLI
 stair login      # asks for the address, then signs you in
 stair tables     # what is in your project
 stair query "select count(*) from orders"
@@ -51,7 +50,6 @@ New to Stair? [Try it on your machine](/quickstart-open-source): a working app, 
 </div>
 <div class="home-tiles">
 
-- <span class="tile-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z"/></svg></span> [Cloud](/quickstart)
 - <span class="tile-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span> [Open source](/quickstart-open-source)
 - <span class="tile-icon"><span class="mono">N</span></span> [Next.js](/guides/nextjs)
 - <span class="tile-icon"><span class="mono">TS</span></span> [TypeScript](/guides/sdk-deploy)
@@ -98,8 +96,6 @@ Keep results ready, copy data out and react to changes.
 - [Synced tables](/guides/synced-tables)
 - [Replication](/database/replication)
 - [Partitions](/database/partitions)
-- [Webhooks](/database/webhooks)
-- [Connector sources](/enterprise/connectors)
 
 </div>
 </div>

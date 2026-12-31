@@ -11,15 +11,14 @@ describe it, and what stays open.
 
 ## Get the string
 
-You need the `admin` role in the project, or to be a superadmin. API keys and deploy keys are
+You need the `admin` role in the project, or to be a superadmin. Service tokens and deploy keys are
 refused.
 
 ```sh
 stair db --org <project id>
 ```
 
-The string alone goes to standard output, so you can pipe it. The console shows it on the project's
-page. A new project has it from its creation. An older project gets it with its next deploy.
+The string alone goes to standard output, so you can pipe it. A new project has it from its creation. An older project gets it with its next deploy.
 
 ```text
 postgresql://stair_…_login:<password>@<host>:<port>/stair_…?sslmode=verify-full
@@ -35,7 +34,7 @@ settings.
 The string reaches the whole project and nothing outside it. Whoever holds it has full access, also
 to rows that row rules protect.
 
-- It skips the rights of API keys and people. Removing a key or a person does not end it.
+- It skips token roles. Revoking a token does not end it.
 - Nothing it does shows in the Logs page, refusals or agent traces, and its requests are not counted
   in usage. stair records only who looked at the string or changed its password, and when.
 - The API's `Idempotency-Key` and reply limits do not apply to it.

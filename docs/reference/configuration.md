@@ -8,7 +8,7 @@ more, mostly for tuning and Kafka. A value that is set but malformed stops the p
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `STAIR_DEPLOYMENT` | `cloud` | `dev`, `oss` or `cloud`. `stair-server` sets `oss` when it is unset. See [Deployment](/guides/deployment). |
+| `STAIR_DEPLOYMENT` | `oss` under `stair-server` | `dev` or `oss`. See [Deployment](/guides/deployment). |
 | `STAIR_SECRETS_DIR` | `/run/secrets` | Folder holding secret files. |
 
 ## Controller addresses
@@ -26,7 +26,7 @@ and uses the controller that leads.
 | `STAIR_CATALOG_PASSWORD_NAME` | | Secret holding the catalog password. |
 | `STAIR_CONTROL_LISTEN` | `0.0.0.0:6600` | Control port for workers and the Table API. |
 | `STAIR_ORG_LISTEN` | unset | Org service for the Table API's org document routes. Unset binds nothing. |
-| `STAIR_STOP_WAIT_SECS` | unset | How long, in whole seconds, a stopping controller waits for its running work, deploys included, before it aborts it and frees the lead. Unset waits without a limit. With [two controllers](/guides/deployment#run-two-controllers), set `5`: the next leader finishes a deploy that was cut. |
+| `STAIR_STOP_WAIT_SECS` | unset | How long, in whole seconds, a stopping controller waits for its running work, deploys included, before it aborts it and frees the lead. Unset waits without a limit. |
 | `STAIR_ORG_PG_HOST` | | Org server host. |
 | `STAIR_ORG_PG_PORT` | `5432` | Org server port. |
 | `STAIR_ORG_PG_USER` | | Account that creates org databases and roles. |
@@ -37,12 +37,9 @@ and uses the controller that leads.
 | `STAIR_LAKE_LOG` | `pg` | change log backend: `pg` (PgLog) or `kafka`. |
 | `STAIR_LAKE_ENGINE` | `off` | `on` serves Lake tables. |
 | `STAIR_FILES` | `off` | `on` turns on the file routes. |
-| `STAIR_SINK_ALLOW` | | Hosts sinks may reach, outside `oss`. [Sinks](/guides/sinks) need the enterprise edition. |
-| `STAIR_PROJECTS_PER_CREATOR` | `10` | Orgs one non-superadmin may create. Enterprise edition; the open edition ignores it. |
-| `STAIR_PROJECT_CEILING` | `512` | Orgs on the instance. Enterprise edition; the open edition ignores it. |
 
 No variable changes how many orgs an installation serves: the open edition serves
-[one](/concepts#one-project-per-installation), and `stair-enterprise-server` serves many. With the
+[one](/concepts#one-project-per-installation). With the
 processes apart, the Table API's data routes answer `503 unavailable` after more than 60 seconds
 without an answer from the controller, so a longer controller restart takes them down.
 
@@ -74,7 +71,7 @@ Secret: `control-token-worker`.
 | `STAIR_TABLE_API_ORG_URL` | | [Controller address](#controller-addresses) of the org service, the controller's `STAIR_ORG_LISTEN`. Required with an admin token or `enforce`; `check-config` reports it unset. |
 | `STAIR_TABLE_API_ADMIN_TOKEN` | unset | Operator token for the org document routes. At least 32 bytes; no `.` under `enforce`. |
 | `STAIR_APPLY_TIMEOUT_SECS` | `60` | Deadline of every org call, in whole seconds, 1 to 3600. The `stair` CLI reads the same name and waits for a reply twice that long plus 90 s; set it the same for both. See [Slow applies](/guides/deployment#slow-applies). |
-| `STAIR_AUTH_MODE` | `enforce` under `oss` | `off` or `enforce`. Must be set under `dev` and `cloud`. |
+| `STAIR_AUTH_MODE` | `enforce` under `oss` | `off` or `enforce`. Must be set under `dev`. |
 | `STAIR_ALLOW_UNAUTHENTICATED` | | `true` is needed as well for `off` under `oss`. |
 | `STAIR_AUTHN_ISSUER` | | IdP issuer. Required under `enforce`. |
 | `STAIR_AUTHN_AUDIENCE` | | Expected audience. Required under `enforce`. |
@@ -139,7 +136,7 @@ padding, an empty token, or two equal tokens also stops the start and names the 
 The controller (and `all`) reads all three, the worker reads `control-token-worker`,
 and the Table API reads `control-token-table-api`.
 
-A secret that an org document names (a sink password) resolves only from
+A secret that an org document names (a password) resolves only from
 `$STAIR_SECRETS_DIR/orgs/<org>/<name>`.
 
 S3 credentials come from the usual AWS sources (environment, profile or instance

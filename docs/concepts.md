@@ -24,8 +24,7 @@ project create route. `GET /v1/instance` says which project the installation ser
 - **Deleting or destroying** the served project frees the installation. A deleted project keeps its
   data until it is destroyed, and its id is never used again. If a first apply stopped part way,
   destroy the project: deleting it does not free the installation.
-- **The source is Apache-2.0**, so a fork may remove the limit. Running many projects on one
-  installation is what stair Enterprise, the [enterprise edition](/enterprise/), is for.
+- **The source is Apache-2.0**, so a fork may remove the limit.
 
 The limit comes with the server you run, not with `STAIR_DEPLOYMENT`.
 
@@ -33,7 +32,7 @@ The limit comes with the server you run, not with `STAIR_DEPLOYMENT`.
 
 The Table API asks the controller which project the installation serves, at start, every 30 seconds
 and after each project document call. If it gets no answer for more than **60 seconds**, the data
-routes answer `503 unavailable` until the controller answers again. A controller restart or failover
+routes answer `503 unavailable` until the controller answers again. A controller restart
 longer than that takes your app's reads and writes down.
 
 ### Upgrade an installation with several projects
@@ -41,13 +40,13 @@ longer than that takes your app's reads and writes down.
 A catalog that already holds more than one project starts **over limit**. Data, function and file
 routes answer `503 instance_over_limit` for every project, and the controller refuses plans, applies
 and other project document changes, except deleting or destroying a project. Delete or destroy all
-but one, or run the enterprise server on the same catalog. Over limit does not stop the engine:
-scheduled work goes on, sinks go on under the enterprise server, and connection strings keep working.
+but one. Over limit does not stop the engine:
+scheduled work goes on, and connection strings keep working.
 
 ## Project document
 
 The project document says what the project should have: tables, functions, schedules, views,
-pipelines and, in the [enterprise edition](/enterprise/), copies to other databases. You can write it as JSON or generate it from TypeScript.
+and pipelines. You can write it as JSON or generate it from TypeScript.
 
 You change it in two moves:
 
@@ -73,7 +72,7 @@ transaction with the caller's rights. See [Functions](/guides/functions).
 
 ## The Table API
 
-The Table API is the one HTTP door to your data. The SDKs, the CLI, the console and the MCP server
+The Table API is the one HTTP door to your data. The SDKs, the CLI and the MCP server
 all call it. No client ever receives a database password.
 
 ## Tokens and roles
@@ -89,10 +88,7 @@ Every request carries a token. In the open edition a token has one role in its p
 A **superadmin** is someone listed in the server's settings. Superadmins create and delete projects.
 The open edition holds [one project at a time](#one-project-per-installation).
 
-The [enterprise edition](/enterprise/) replaces whole-project roles with
-[grants](/guides/access-control) on single datasets, tables and functions.
-
 ## Next
 
-- [Quickstart: Cloud](/quickstart) or [open source](/quickstart-open-source)
+- [Quickstart](/quickstart-open-source)
 - [Sign-in and tokens](/guides/security)

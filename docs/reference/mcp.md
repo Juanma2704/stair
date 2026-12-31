@@ -22,7 +22,7 @@ An open installation serves [one org](/concepts#one-project-per-installation). `
 
 | Tool | Writes | Does |
 |---|---|---|
-| `whoami` | | Who you are in an org: principal, role, groups; for an API key its id and owner. |
+| `whoami` | | Who you are in an org: principal and role. |
 | `list_tables` | | List an org's tables. |
 | `describe_table` | | Columns, types, operators and what the table accepts. |
 | `read_rows` | | Read rows with a query string such as `qty=gt.2&order=id`. A page cut short says `has_more: true` and `next_offset`; send `offset=<next_offset>` to read on. |
@@ -50,20 +50,7 @@ Off unless named in `--features`.
 
 | Tool | Writes | Does |
 |---|---|---|
-| `declare_table` | yes | Add one new table to an `agent_*` dataset. A dry run by default, answering the plan; `dry_run: false` creates it. Refused unless the plan creates only this table. Takes `dataset`, the `agent_*` dataset. Needs `creator` on that dataset or the org, or an org admin. [Hosted MCP](/enterprise/hosted-mcp) offers it with `features=schema`. `stair deploy` keeps tables in `agent_*` datasets. |
-
-## `sources`
-
-Off unless named. [Connector sources](/enterprise/connectors), enterprise edition.
-
-| Tool | Writes | Does |
-|---|---|---|
-| `create_source` | yes | Create a source and its table. |
-| `update_source` | yes | Change its settings or schedule. |
-| `delete_source` | yes | Delete it. |
-| `run_source` | yes | Run it now. |
-
-The read tools `list_connectors`, `list_sources`, `get_source` and `preview_source` are in the `tables` group.
+| `declare_table` | yes | Add one new table to an `agent_*` dataset. A dry run by default, answering the plan; `dry_run: false` creates it. Refused unless the plan creates only this table. Takes `dataset`, the `agent_*` dataset. Needs `creator` on that dataset or the org, or an org admin. `stair deploy` keeps tables in `agent_*` datasets. |
 
 ## `files`
 

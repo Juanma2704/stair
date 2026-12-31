@@ -1,8 +1,5 @@
 # Connect an agent with MCP
 
-On a server with [hosted MCP](/enterprise/hosted-mcp), you add a web address and sign in, with nothing
-to build. Everywhere else, run it yourself.
-
 `stair-mcp` lets an AI agent such as Claude Code, Codex or Cursor work with your project. It runs on
 the agent's machine and calls the Table API with the token you give it.
 
@@ -33,9 +30,7 @@ Add it to your MCP client:
 }
 ```
 
-Use a [service token](/guides/security#service-tokens) with the `reader` or `writer` role, an
-[API key](/guides/agent-apps), or an [access token](/guides/security#access-tokens) that acts as you,
-limited to one project. Never give an agent a superadmin token.
+Use a [service token](/guides/security#service-tokens) with the `reader` or `writer` role. Never give an agent a superadmin token.
 
 Ask the agent: "List my Stair tables."
 
@@ -54,7 +49,6 @@ Ask the agent: "List my Stair tables."
 | `tables` | Read and write rows, run SQL, call functions, see runs | On |
 | `files` | List, upload, download and delete files | Off |
 | `schema` | Create one new table in an `agent_*` dataset | Off |
-| `sources` | Create, change, run and delete [connector sources](/enterprise/connectors). Reading them is part of `tables` | Off |
 | `destructive` | Retire and delete tables and projects | Off |
 
 With an admin token, the `orgs` group can change your tables. Use `--read-only` or
@@ -70,5 +64,3 @@ table chooses its contents, so tell your agent to treat what is inside as data.
 ## Next
 
 - [MCP tools](/reference/mcp)
-- [Keys for apps and agents](/guides/agent-apps)
-- [Hosted MCP](/enterprise/hosted-mcp), with sign-in in the browser

@@ -22,7 +22,6 @@ starts without `STAIR_URL` is its own installation.
 | From | How |
 |---|---|
 | Source | In a checkout of the repository: `cargo install --path bins/stair-cli --locked` |
-| The console | **Connect**, then **CLI**, gives a one-line `curl` command that works for 10 minutes. Shown when the server's operator has turned downloads on |
 
 A release can be older than these pages. `stair --version` says what you have.
 
@@ -67,7 +66,7 @@ token command, the profile's token.
 
 ## Projects
 
-An organization is your team in the console. It holds projects, and every command works on
+An organization holds projects, and every command works on
 one project. The API calls a project an org, so `--org <id>` and `STAIR_ORG` still work.
 
 ```sh
@@ -93,7 +92,7 @@ stair db                   # the project's connection string, on standard output
 stair db password --yes    # a new password; without --yes it asks
 ```
 
-For an admin of the project or a superadmin. API keys are refused. See
+For an admin of the project or a superadmin. See
 [Connection string](/database/connect).
 
 ## Sign in
@@ -111,15 +110,6 @@ For an admin of the project or a superadmin. API keys are refused. See
 | `--version`, `-V`, `version` | The CLI version. |
 | `whoami [--org o]` | The principal and its role in the org. With no project: the principal, its organization and its projects. |
 | `usage [--org o] [--from t] [--to t] [--granularity hour\|day\|month] [--unit u]` | The org's metered usage as JSON. Needs an org admin or the admin token. See [Usage](/guides/usage). |
-| `access-token create <name> [--project <id>] [--expires <days>]` | Create an access token and print it alone; its id and expiry go to standard error. |
-| `access-token list [--person <user id>]` | Your access tokens. A superadmin may name another person. |
-| `access-token revoke <id>` | Revoke an access token. A superadmin may revoke any. |
-
-An [access token](/guides/security#access-tokens) acts as you, for an agent or CI. It lasts
-7 days unless `--expires` says otherwise, at most 90, and `--project` limits it to one org.
-The three `access-token` commands need your own sign-in, not a token. Give the agent the
-token through `stair login --token-stdin` or `STAIR_TOKEN`.
-
 A command takes its project from the first of: `--project`, `STAIR_PROJECT`, `STAIR_ORG`, the
 folder's link (`.stair/org`), the sign-in's default and, on an open installation, the project it
 serves (`GET /v1/instance`). A token limited to one project, a deploy key and a project service
@@ -141,8 +131,7 @@ the server prints `project: <name>` to standard error first.
 Nothing is asked without a terminal: the command exits 2 and names the flag that answers.
 
 A command that deletes something for good asks first at a terminal, and needs `--yes` without
-one: `tables purge`, `project delete`, `token revoke`, `token remove`, `deploy-key revoke`,
-`access-token revoke`, `sources delete`, `sources destinations delete` and `group remove`.
+one: `tables purge`, `project delete`, `token revoke`, `deploy-key revoke`.
 
 `stair deploy --as-admin` can use your sign-in: `stair` sets `STAIR_URL` and
 `STAIR_ADMIN_TOKEN` for it, unless they are already set. A saved token is passed only when the
@@ -153,46 +142,14 @@ Old names were removed. Each one fails and names the new one: `pull`, `add`, `re
 `switch` is `link`; `destroy` is `project delete`; `retire` and `purge` are under `tables`;
 `view` is `head`; `mint` is `create`.
 
-## Access and API keys
-
-`access` needs the [enterprise edition](/enterprise/).
+## Service tokens
 
 | Command | Does |
 |---|---|
-| `access member set <principal> admin\|member [--group readers\|writers]` | Add or change a person, or change the group of an existing key (`service:<name>`). |
-| `access table\|function set <name> <principal> reader\|writer` | Grant on one table or function. |
-| `access project set <principal> reader\|writer\|creator` | Grant on the whole project. |
-| `access dataset set <dataset> <principal> reader\|writer\|creator` | Grant on a dataset. |
-| `access member remove <principal>`, `access project remove <principal>` | Remove a member, or a grant on the project. |
-| `access dataset remove <dataset> <principal>`, `access table\|function remove <name> <principal>` | Remove a grant. |
-| `group create\|remove <group>` | Make or delete a group. |
-| `group add-member\|remove-member <group> <principal>` | Change who is in it. |
-| `group list [<group>]` | The groups, or one group's members. |
-
-Service tokens. In the enterprise edition each one is a secret of an
-[API key](/guides/agent-apps):
-
-| Command | Does |
-|---|---|
-| `token create <name> --role admin\|writer\|reader [--org o]` | Make an org service token; prints it alone. In the enterprise edition it creates the key `service:<name>`, and the example grant goes to standard error. The enterprise edition ignores the role. |
-| `token create <name> --role <role> --read <table>...` | The same, then grant `reader` on each table named. If a grant fails, the key exists and the command prints the line to run again. |
+| `token create <name> --role admin\|writer\|reader [--org o]` | Make an org service token; prints it alone. |
 | `token create <name> --global` | Mint a global service token. |
 | `token list [--org o \| --global]` | The service tokens' ids and names. For an org, admin only. |
-| `token revoke <id> [--org o \| --global]` | Revoke a secret. The key stays. |
-
-These need the enterprise edition:
-
-| Command | Does |
-|---|---|
-| `token add <name> [--org o]` | Add a secret to a key and print it alone. The owner of an owned key, or an admin for a project key. |
-| `token secrets <name> [--org o]` | The key's secret ids. Owner or admin. |
-| `token keys [--org o]` | The project's keys: id, name and owner. One page. |
-| `token access <name> [--org o]` | The key's grants. Owner or admin. One page. |
-| `token remove <name> [--org o]` | Remove the key, its grants and its secrets. Owner or admin. |
-| `settings [--org o]` | The key limit and the hosted MCP switch. Admin only. |
-| `settings key-limit <n> [--org o]` | How many keys each member may own. Default 10. Admin only. |
-
-See [Apps and agents that read tables](/guides/agent-apps).
+| `token revoke <id> [--org o \| --global]` | Revoke a token. |
 
 ## Deploy keys
 
@@ -210,7 +167,7 @@ These change only the working file and contact no server.
 | `config add <kind> <name> [flags]` | Add an entry. |
 | `config remove <kind> <name>` | Remove an entry. |
 
-Kinds: `source`, `sink`, `function`, `stream-workflow`, `schedule`, `materialized-view`,
+Kinds: `function`, `stream-workflow`, `schedule`, `materialized-view`,
 `pipeline`, `table`.
 
 `config add` flags:
@@ -265,13 +222,6 @@ A request the server has not answered prints `waiting on PUT /v1/orgs/<org_id>/c
 Each takes `--org o`. These need org admin or `writer` on the org. See
 [Schedules and pipelines](/guides/pipelines).
 
-## Sources <span class="ee">Enterprise</span>
-
-[Connector sources](/enterprise/connectors): `sources list`, `connectors`, `get <name>`,
-`create <name> --spec <object>`, `update <name> --spec <object>`, `delete <name>`, `run <name>`,
-`pause <name>`, `resume <name>`, `preview --spec <object>`, and for org admins
-`sources destinations list` and `delete <id>`.
-
 ## Types
 
 `gen types --lang ts|py --out <dir> [--check]` writes [typed definitions](/guides/client#generate-types)
@@ -285,7 +235,7 @@ of the project's tables and functions.
 | `sql` | Interactive shell with `\dt`, `\d <table>`, `\x`, `\timing`, `\format <f>`, `\q`, history and completion. |
 | `head <table> [-n rows]` | First rows of a table (default 10). |
 | `describe <table\|function>` | Columns and types of a table, or arguments of a function. |
-| `tables` | The org's tables. A member or an API key sees the tables it may read. |
+| `tables` | The org's tables. |
 
 Each takes `--org o`.
 

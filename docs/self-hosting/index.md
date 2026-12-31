@@ -8,8 +8,7 @@ source under Apache-2.0.
 | Way | Best for | Guide |
 |---|---|---|
 | Docker Compose | One server, quickest | [Self-hosting with Docker](/self-hosting/docker) |
-| Separate processes | Failover, or scaling workers | [Processes and failover](/guides/deployment) |
-| Kubernetes | The [enterprise edition](/enterprise/) | Ships with the enterprise edition |
+| Separate processes | Scaling workers | [Processes](/guides/deployment) |
 
 ## Self-hosting or local development?
 
@@ -46,6 +45,6 @@ For local work, see [Local development](/local-development/).
 - [Self-hosted keys](/self-hosting/keys)
 - [S3 storage](/self-hosting/s3)
 - [Docker Hub image](/guides/docker)
-- [Processes and failover](/guides/deployment)
+- [Processes](/guides/deployment)
 - [Postgres requirements](/guides/postgres)
 - [Configuration](/reference/configuration)

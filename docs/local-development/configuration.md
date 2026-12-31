@@ -4,7 +4,7 @@ Stair is configured in a few places. Each has one job.
 
 | Where | Holds | Used by |
 |---|---|---|
-| The project document | Tables, functions, schedules, views, sinks and settings | `stair config apply`, `stair deploy` |
+| The project document | Tables, functions, schedules, views and settings | `stair config apply`, `stair deploy` |
 | `stair.json` | An app's name, folder and production project | `npx stair` |
 | `~/.config/stair/profiles.toml` | Your sign-ins | The `stair` CLI |
 | Environment variables and secret files | How the server runs | `stair-server` |
@@ -34,23 +34,6 @@ is generated from your `stair/` folder.
 ```
 
 `stair init` writes it. It holds no secret, so commit it.
-
-## Use secrets in the project document
-
-A document names a secret; it never holds the value. This example is a [sink](/guides/sinks), which
-needs the [enterprise edition](/enterprise/).
-
-```json
-{ "sinks": { "reporting": { "type": "postgresql", "password": "reporting-db-password",
-  "host": "reports.internal", "port": 5432, "user": "stair_sink", "database": "reports",
-  "schema": "public", "exports": ["orders"] } } }
-```
-
-The worker reads the value from a file it alone can see:
-
-```text
-$STAIR_SECRETS_DIR/orgs/<project id>/reporting-db-password
-```
 
 ## Server settings
 

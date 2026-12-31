@@ -14,7 +14,6 @@ stair login --url https://stair.example.com
 | From | How |
 |---|---|
 | Source | Install [Rust](https://rustup.rs), then run the `cargo install` command above |
-| The console | **Connect**, then **CLI**, gives a one-line `curl` command that works for 10 minutes. Shown when the server's operator has turned downloads on |
 
 Check it:
 

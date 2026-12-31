@@ -1,7 +1,7 @@
 # Execution log
 
-Stair records what ran in a project: functions, view refreshes, sources, webhooks, sinks and refused
-requests. Read it in the console's **Logs** page or over HTTP.
+Stair records what ran in a project: functions, view refreshes and refused
+requests. Read it over HTTP.
 
 ```http
 GET /v1/orgs/acme/logs?status=failed&limit=50
@@ -21,7 +21,7 @@ Each entry has `id`, `time`, `kind`, `name`, `status`, `duration_ms`, `code`, `m
 
 | Kinds | Who sees them |
 |---|---|
-| `function`, `view`, `source`, `webhook`, `sink` | Writers and admins |
+| `function`, `view` | Writers and admins |
 | `refused`, `read`, `write` | Project admins |
 
 This is a record of what ran, not a complete audit trail.

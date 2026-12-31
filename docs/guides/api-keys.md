@@ -8,8 +8,7 @@ Every request to Stair carries a token. Which one you use depends on where the c
 |---|---|
 | A running app's server | A [service token](#service-tokens), `reader` or `writer` |
 | A production build that applies structure | A [deploy key](#deploy-keys) |
-| An agent or CI job that acts as you | An [access token](/guides/access-tokens) |
-| A person in the console or CLI | Their sign-in |
+| A person in the CLI | Their sign-in |
 | The first minutes of a new server | The [admin token](#the-first-admin-token) |
 
 ## How they work
@@ -21,7 +20,6 @@ using the app: your server knows that, and passes it to functions as an argument
 |---|---|
 | Service token | One project, with its role |
 | Deploy key | One project's document |
-| Access token | What you can do |
 | Admin token | Project document routes |
 | Identity provider token | What the person's membership allows |
 
@@ -42,9 +40,6 @@ stair token revoke <id> --org acme
 | `reader` | Read rows, run `SELECT` and call read-only functions |
 | `writer` | Also write rows and call functions that write |
 | `admin` | Also change the project document and manage tokens |
-
-In the [enterprise edition](/guides/agent-apps), a service token is a secret of an API key, and the
-key's grants decide what it can do.
 
 ## Use one in your app
 

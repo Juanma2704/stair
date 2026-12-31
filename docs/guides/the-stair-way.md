@@ -20,7 +20,7 @@ time, and keep the rules next to the data.
 Declare a table and you have an API for it. There is no server to write for reading, filtering,
 inserting or updating rows. Spend the time on the table's columns, its key and its indexes.
 
-Build it: [Tables](/database/tables), [Rows API](/guides/rows), [Quickstart](/quickstart).
+Build it: [Tables](/database/tables), [Rows API](/guides/rows), [Quickstart](/quickstart-open-source).
 
 ## Know who is calling
 
@@ -96,6 +96,6 @@ Build it: [Self-hosting](/self-hosting/), [Self-hosted keys](/self-hosting/keys)
 
 ## Where to go next
 
-- [Quickstart: Cloud](/quickstart) or [open source](/quickstart-open-source)
+- [Quickstart](/quickstart-open-source)
 - [Command line](/local-development/cli-getting-started)
 - [Architecture](/architecture)
