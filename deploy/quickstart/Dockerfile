@@ -1,7 +1,7 @@
 # The stair release image (P13.7 D2, PD12, A1-D2). Build from the repository root:
 #   docker build -f deploy/quickstart/Dockerfile -t stair .
 # Rust sources only: .dockerignore keeps enterprise code and integrations/ out of the build context.
-FROM rust:1.97.1-bookworm@sha256:0e2bcaef56d041a486784e54104a81aebe0da44bd03019bd70bc0401e42e4a97 AS build
+FROM rust:1.100.1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS build
 RUN apt-get update && apt-get install -y --no-install-recommends cmake clang libclang-dev libssl-dev pkg-config protobuf-compiler && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY . .
