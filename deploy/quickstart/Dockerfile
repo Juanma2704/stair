@@ -13,7 +13,7 @@ RUN cargo build --release --locked -p stair-server -p stair-cli
 # same tag.
 FROM quay.io/lakekeeper/catalog:v0.15.1@sha256:22dcb6044c106a962c242b70051bd226bd50c9134c763121d8713c37fe9a70ec AS lakekeeper
 
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 ARG STAIR_VERSION=dev
 ARG STAIR_REVISION=unknown
 LABEL org.opencontainers.image.title="stair" \
