@@ -156,7 +156,7 @@ hkdf = "0.12"
 # stair-mcp (P16.1): MCP protocol; features chosen in mcp/Cargo.toml.
 rmcp = { version = "=3.12.1", default-features = false }
 # stair-cli (P12.44): terminal client.
-rustyline = "14"
+rustyline = "19"
 comfy-table = "7"
 toml = "0.8"
 rpassword = "7"
