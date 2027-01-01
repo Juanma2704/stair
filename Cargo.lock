@@ -6811,7 +6811,7 @@ dependencies = [
 
 [[package]]
 name = "stair-batch"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "arrow",
  "async-trait",
@@ -6837,7 +6837,7 @@ dependencies = [
 
 [[package]]
 name = "stair-bridge"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6879,7 +6879,7 @@ dependencies = [
 
 [[package]]
 name = "stair-catalog"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6900,7 +6900,7 @@ dependencies = [
 
 [[package]]
 name = "stair-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.22.1",
  "cliclack",
@@ -6918,7 +6918,7 @@ dependencies = [
 
 [[package]]
 name = "stair-codec"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bytes",
  "chrono",
@@ -6933,7 +6933,7 @@ dependencies = [
 
 [[package]]
 name = "stair-consumer"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "bytes",
@@ -6951,7 +6951,7 @@ dependencies = [
 
 [[package]]
 name = "stair-control"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "futures",
@@ -6979,7 +6979,7 @@ dependencies = [
 
 [[package]]
 name = "stair-controller"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "aes-gcm",
  "arrow-flight",
@@ -7020,7 +7020,7 @@ dependencies = [
 
 [[package]]
 name = "stair-decrypt"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde_json",
  "stair-bridge",
@@ -7029,7 +7029,7 @@ dependencies = [
 
 [[package]]
 name = "stair-files"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7047,7 +7047,7 @@ dependencies = [
 
 [[package]]
 name = "stair-flight"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "arrow",
  "arrow-flight",
@@ -7069,7 +7069,7 @@ dependencies = [
 
 [[package]]
 name = "stair-jwks"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -7084,7 +7084,7 @@ dependencies = [
 
 [[package]]
 name = "stair-log"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "bytes",
@@ -7097,7 +7097,7 @@ dependencies = [
 
 [[package]]
 name = "stair-mcp"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -7121,7 +7121,7 @@ dependencies = [
 
 [[package]]
 name = "stair-metrics"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "axum",
  "prometheus-client",
@@ -7135,7 +7135,7 @@ dependencies = [
 
 [[package]]
 name = "stair-org"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "schemars 1.2.2",
  "serde",
@@ -7145,7 +7145,7 @@ dependencies = [
 
 [[package]]
 name = "stair-rt"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "futures",
  "thiserror",
@@ -7157,7 +7157,7 @@ dependencies = [
 
 [[package]]
 name = "stair-runlog"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "prometheus-client",
@@ -7173,7 +7173,7 @@ dependencies = [
 
 [[package]]
 name = "stair-scheduler"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "criterion",
  "libm",
@@ -7183,7 +7183,7 @@ dependencies = [
 
 [[package]]
 name = "stair-sdk-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "percent-encoding",
  "serde",
@@ -7194,7 +7194,7 @@ dependencies = [
 
 [[package]]
 name = "stair-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "dotenvy",
  "libc",
@@ -7219,7 +7219,7 @@ dependencies = [
 
 [[package]]
 name = "stair-sink"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bytes",
  "chrono",
@@ -7236,7 +7236,7 @@ dependencies = [
 
 [[package]]
 name = "stair-stream"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -7253,7 +7253,7 @@ dependencies = [
 
 [[package]]
 name = "stair-table"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "arrow",
  "async-trait",
@@ -7282,7 +7282,7 @@ dependencies = [
 
 [[package]]
 name = "stair-table-api"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "aes-gcm",
  "arrow",
@@ -7337,7 +7337,7 @@ dependencies = [
 
 [[package]]
 name = "stair-usage"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7352,7 +7352,7 @@ dependencies = [
 
 [[package]]
 name = "stair-wire"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -7360,7 +7360,7 @@ dependencies = [
 
 [[package]]
 name = "stair-worker"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "arrow",
  "arrow-flight",

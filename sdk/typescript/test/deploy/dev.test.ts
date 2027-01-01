@@ -257,16 +257,16 @@ test("a dropped from is printed as the server words it, and then applied", async
 /** A single-org server that holds `org`, or none yet. */
 const holds = (org: string | null) => () => Response.json({ single_org: true, org });
 /** The list of every org on a single-org server: its one org, whose record has no creator. */
-const only = (production = false) => () => Response.json({ orgs: [{ org_id: "shop-dev", name: "shop-dev", production }] });
+const only = (production = false) => () => Response.json({ orgs: [{ org_id: "shop_dev", name: "shop_dev", production }] });
 
-test("so11: on a single-org server with no org, a first run applies the first document as shop-dev and goes on", async () => {
+test("so11: on a single-org server with no org, a first run applies the first document as shop_dev and goes on", async () => {
   const h = harness({ instance: holds(null), list: only() });
   assert.equal(await dev({ dir: h.dir, env: ENV, io: h.io }, h.deps), 0);
   assert.ok(!h.log.some((l) => l.startsWith("create")));
-  assert.deepEqual(h.log.slice(0, 2), ["GET /v1/instance", "PUT /v1/orgs/shop-dev/config if-none-match * {}"]);
-  assert.ok(h.log.includes(`PUT /v1/orgs/shop-dev/app ${JSON.stringify({ app: "shop", production: false, runtime: "service:shop-runtime" })}`));
+  assert.deepEqual(h.log.slice(0, 2), ["GET /v1/instance", "PUT /v1/orgs/shop_dev/config if-none-match * {}"]);
+  assert.ok(h.log.includes(`PUT /v1/orgs/shop_dev/app ${JSON.stringify({ app: "shop", production: false, runtime: "service:shop-runtime" })}`));
   assert.deepEqual(h.log.filter((l) => l.startsWith("GET /v1/orgs?") || l === "GET /v1/orgs"), ["GET /v1/orgs"]);
-  assert.deepEqual(JSON.parse(readFileSync(join(h.dir, ".stair", "dev.json"), "utf8")), { org: "shop-dev" });
+  assert.deepEqual(JSON.parse(readFileSync(join(h.dir, ".stair", "dev.json"), "utf8")), { org: "shop_dev" });
   assert.equal(h.applied.length, 1);
 });
 
@@ -279,13 +279,13 @@ test("so11: a single-org server that holds another org stops dev with the instan
   }
 });
 
-test("so11: a held shop-dev is set up, not made again; one marked production is left alone", async () => {
-  const taken = harness({ instance: holds("shop-dev"), list: only() });
+test("so11: a held shop_dev is set up, not made again; one marked production is left alone", async () => {
+  const taken = harness({ instance: holds("shop_dev"), list: only() });
   assert.equal(await dev({ dir: taken.dir, env: ENV, io: taken.io }, taken.deps), 0);
   assert.ok(!taken.log.some((l) => l.startsWith("create") || l.includes("/config if-none-match")));
   assert.equal(taken.applied.length, 1);
 
-  const live = harness({ instance: holds("shop-dev"), list: only(true) });
+  const live = harness({ instance: holds("shop_dev"), list: only(true) });
   assert.equal(await dev({ dir: live.dir, env: ENV, io: live.io }, live.deps), 1);
   assert.deepEqual(live.log, ["GET /v1/instance", "GET /v1/orgs"]);
   assert.ok(live.out.some((l) => l.includes("marked production")));

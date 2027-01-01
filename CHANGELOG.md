@@ -5,6 +5,11 @@ Each release has a `## [X.Y.Z]` heading; the release workflow copies that sectio
 
 ## [Unreleased]
 
+## [0.2.1]
+
+- `stair dev` and `stair init` work on a single-org server for an app with a hyphen in its name, such
+  as `my-app`: the org is `my_app`. In 0.2.0 the server refused the name.
+
 ## [0.2.0]
 
 - The TypeScript SDK accepts the weak `ETag` that a compressing proxy, such as Cloudflare, puts on

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 [package]
 name = "stair-sdk-python"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 license = "Apache-2.0"
 description = "PyO3 bindings of the SDK core: stair_sdk._core (P19.1 D2)"

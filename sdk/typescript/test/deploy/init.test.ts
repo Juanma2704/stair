@@ -122,6 +122,14 @@ test("so11: a single-org server with no org gets it from a first apply under the
   assert.equal(JSON.parse(readFileSync(join(dir, "stair.json"), "utf8")).org, "shop");
 });
 
+test("so11: the org made for a hyphenated app is a plain identifier, which is all the server accepts", async () => {
+  const dir = project();
+  const h = harness({ role: "admin" }, undefined, holds(null));
+  assert.equal(await init({ dir, app: "my-shop", env: ENV, io: h.io }, h.deps), 0);
+  assert.equal(calls(h)[1], "PUT /v1/orgs/my_shop/config");
+  assert.equal(JSON.parse(readFileSync(join(dir, "stair.json"), "utf8")).org, "my_shop");
+});
+
 test("so11: a single-org server that holds the app's org is used as it is", async () => {
   const h = harness({ role: "admin" }, undefined, holds("shop"));
   assert.equal(await init({ dir: project(), app: "shop", env: ENV, io: h.io }, h.deps), 0);

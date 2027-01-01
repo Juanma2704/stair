@@ -110,7 +110,7 @@ each start. Delete `.stair/` to start over.
 
 It runs [in Docker](/quickstart-open-source#with-docker) instead on Windows, on Alpine Linux, with
 `STAIR_IMAGE` set, and for an app that was first set up in Docker. There, set
-`STAIR_IMAGE=juanmartinvarela/stair-server:0.2.0`, the published server image.
+`STAIR_IMAGE=juanmartinvarela/stair-server:0.2.1`, the published server image.
 
 Run `npx stair` only inside an app that has `stairlabs`. Elsewhere it downloads an unrelated
 package of that name.

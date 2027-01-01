@@ -132,7 +132,8 @@ export function refuseOtherOrg(bound: string | null | undefined, org: string): v
 
 /**
  * The org for an app that has none; `bound` is what `boundOrg` answered. A single-org server has no
- * create route (A4-D5): there the org is `name`, made by a first apply of the empty document, which
+ * create route (A4-D5): there the org is `name` as a plain
+ * identifier, made by a first apply of the empty document, which
  * is what `createOrg` applies elsewhere (AM-2).
  */
 export async function newOrg(
@@ -147,11 +148,14 @@ export async function newOrg(
   if (bound === undefined) {
     return deps.createOrg({ url: base.url, token: base.token, name, organization }, signal);
   }
-  refuseOtherOrg(bound, name);
+  // Here the name is the org id, which takes no hyphen: `[a-z][a-z0-9_]*`. App names have them.
+  const folded = name.toLowerCase().replace(/[^a-z0-9_]/g, "_");
+  const org = /^[a-z]/.test(folded) ? folded : `app_${folded}`;
+  refuseOtherOrg(bound, org);
   if (bound === null) {
-    await adminCall(deps, base, "PUT", `/v1/orgs/${encodeURIComponent(name)}/config`, {}, signal, { "if-none-match": "*" });
+    await adminCall(deps, base, "PUT", `/v1/orgs/${encodeURIComponent(org)}/config`, {}, signal, { "if-none-match": "*" });
   }
-  return name;
+  return org;
 }
 
 /** `STAIR_URL`, else a usage error naming it. */

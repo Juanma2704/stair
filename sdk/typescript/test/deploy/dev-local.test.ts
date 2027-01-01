@@ -54,13 +54,13 @@ test("so11: a first run on the open local server makes its org by a first apply,
   assert.equal(await run(h), 0);
   assert.deepEqual(h.log.slice(EMPTY.length, EMPTY.length + 3), [
     "GET /v1/instance as admin-secret",
-    "PUT /v1/orgs/shop-dev/config as admin-secret",
-    "GET /v1/orgs/shop-dev/whoami as admin-secret",
+    "PUT /v1/orgs/shop_dev/config as admin-secret",
+    "GET /v1/orgs/shop_dev/whoami as admin-secret",
   ]);
   assert.ok(!h.log.some((l) => l.startsWith("create ")));
   const record = h.record();
   assert.ok(record?.where === "local");
-  assert.deepEqual(record.project, { org: "shop-dev", token: "runtime-new" });
+  assert.deepEqual(record.project, { org: "shop_dev", token: "runtime-new" });
 });
 
 test("a later run keeps the rows, checks the project, and ignores STAIR_URL", async () => {

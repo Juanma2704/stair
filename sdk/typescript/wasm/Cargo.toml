@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 [package]
 name = "stair-sdk-wasm"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 license = "Apache-2.0"
 description = "wasm-bindgen bindings of the SDK core for the stair-sdk npm package (P19.1 D2)"
