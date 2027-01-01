@@ -79,7 +79,7 @@ uuid = { version = "1", default-features = false, features = ["std", "v5", "v4"]
 # stair-batch (P3.1). Arrow 58 matches datafusion 54. Declared on this ticket;
 # session / scan / execute land in tickets 4-7.
 arrow = "58"
-arrow-flight = { version = "58.4", features = ["flight-sql"] }
+arrow-flight = { version = "60.1", features = ["flight-sql"] }
 arrow-json = "58"
 datafusion = { version = "54.1", default-features = false, features = [
     "nested_expressions",
