@@ -183,7 +183,7 @@ form_urlencoded = "1.2"
 sqlparser = "0.62"
 # P13.13 PD5: the Lake front's Postgres server and its certificate. 0.42 is the last pgwire
 # whose SCRAM needs `x509-certificate`, the one license exception in deny.toml.
-pgwire = { version = "=0.42.3", default-features = false, features = ["server-api-aws-lc-rs"] }
+pgwire = { version = "=0.44.0", default-features = false, features = ["server-api-aws-lc-rs"] }
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 
 stair-rt = { path = "crates/stair-rt" }
